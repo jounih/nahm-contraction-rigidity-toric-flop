@@ -1,0 +1,668 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.86in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Li}{\operatorname{Li}}
+\newcommand{\qbin}[2]{\begin{bmatrix}#1\\#2\end{bmatrix}_{\!q}}
+
+\title{\bfseries Inverse Structure, Matching-Complex Realization, Failure of Confluence,\\
+Codimension-3 Rigidity, and Codimension-4 Toric-Flop Breakdown\\
+of Positive-Definite Nahm Contractions}
+
+\author{Jouni Helminen\thanks{Independent researcher, assisted by AI mathematical-analysis and formalization tools (Gemini, Codex). All universal algebraic cores, forbidden codimension-3 kernel witnesses, and upper-triangular integer sum-of-squares positive-definiteness and reverse-link certificates are machine-verified in standalone zero-Mathlib Lean~4.37.1 (\nolinkurl{lean/NahmContractionRigidity1699.lean}, 84 theorems, SHA-256 \texttt{85fa418c37eb7bce}, \texttt{lean -DwarningAsError=true} and \texttt{leanchecker --fresh} clean). All benchmarks, exhaustive codimension-3 checks, 625-fiber codimension-4 checks, golden-ratio window checks, and 60-digit Rogers dilogarithm verifications are reproducible via \nolinkurl{analysis/1699_nahm_contraction_rigidity_and_nonconfluence.py} and \nolinkurl{tests/test_1699_nahm_contraction_rigidity.py}.}}
+\date{December 20, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We investigate exact rank-reducing \emph{positive contractions} of multivariate unshifted Nahm sums $\sum_{n \in \ZZ_{\ge 0}^r,\, Tn=m} q^{n^\top G n/2}/\prod_i (q)_{n_i} = q^{m^\top A m/2}/\prod_a (q)_{m_a}$ for rational symmetric positive-definite matrices $G \in \QQ^{r\times r}$ and nonnegative integer aggregation maps $T \in \ZZ_{\ge 0}^{d\times r}$ ($1 \le d < r$). Our results establish four structural pillars that sharply delineate the power and limits of Ekholm--Kucharski--Longhi (EKL) quiver linking:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item \textbf{Inverse Characterization \& Universal PD Monotonicity (Theorem~\ref{thm:inverse}).} A triple of distinct indices $(i,b,j)$ is a reverse EKL linking move of $G \succ 0$ if and only if $G(e_b - e_i - e_j) = -(e_i+e_j)$, equivalently $(G^{-1})_{:,i} + (G^{-1})_{:,j} = e_i + e_j - e_b$. Every reverse link strictly preserves positive definiteness, whereas a forward link $(i,j)\to b$ obeys $\det(G') = \det(G)\bigl(2 - (e_i-e_j)^\top G^{-1}(e_i-e_j)\bigr)$ and stays positive definite iff $(e_i-e_j)^\top G^{-1}(e_i-e_j) < 2$. This yields an $O(r^3)$ single-inversion detector matching the exact fiber sieve with $100\%$ parity and an $18.1\times$ warm speedup on $D_5, D_5^{-1}, E_7, E_8, E_8^{-1}$.
+\item \textbf{Odd-Pseudoforest Obstruction \& Matching-Complex Realization (Theorem~\ref{thm:matching}).} For any invertible $G$, any incidence-kernel vector $c \in \ker B$ of a reverse-link family satisfies $\sum_e c_e e_{b_e} = 0$, ruling out even cycles and barbells with distinct midpoints (sharp via a $6\times 6$ unimodular shared-midpoint realization of $\cM(C_4)$). Conversely, for every odd-pseudoforest $H=(V,E)$ ($\ker B = \{0\}$) and every symmetric $A \succeq 3 I_V$, the matrix $G_H(A)$ is strictly positive definite and its entire reverse-linking DAG is isomorphic to the face poset of the matching complex $\cM(H)$, with $a=3$ sharp ($G_{K_3}(2)$ escapes to rank $3$).
+\item \textbf{Failure of Confluence, Sharp $r=5$ Rank-Gap Minimality, \& a PD AND-Gate (Theorem~\ref{thm:confluence}).} Reverse linking fails confluence sharply starting at rank $r = 5$: no $r \le 4$ rational symmetric positive-definite matrix admits a rank gap, whereas at $r = 5$ we exhibit non-isomorphic equal-determinant rank-$4$ normal forms, minimal half-integer ($\det=3/2$), pure-integer nonnegative ($\det=6$), and strictly positive unimodular ($\det=1$) rank-gap witnesses, a $6\times 6$ base-vertex witness ($\det=35$), an infinite factor-$2$ greedy-gap family $G_{P_4}(3)^{\oplus k}$, and an $11\times 11$ integer PD $2$-input AND-gate ($\det = 2592$).
+\item \textbf{Codimension-3 Rigidity \& Sharp Codimension-4 Toric-Flop Breakdown (Theorem~\ref{thm:codim34}).} A universal PD column inequality kills the $7$-ray $S_3$-symmetric Oda-type non-blow-down smooth toric fan in one line and underpins a complete converse in codimension $r - d \le 3$ for all $d \ge 1$ and all $T \in \ZZ_{\ge 0}^{d\times r}$. Codimension~$3$ is \emph{best possible}: at codimension~$4$, an explicit $8\times 8$ pure-integer PD purely weight-$2$ contraction $G_{\mathrm{swap}}(3I_4)$ ($\det = 40$) proved for all $m \in \ZZ_{\ge 0}^4$ by a $2\times 2$ $q$-Chu--Vandermonde toric flop on $C_4$ admits \emph{zero} reverse EKL links and no other proper contraction in any codimension $1 \le 8-d \le 7$. At $A = 3I_4$ it admits a $9\times 9$ PD EKL roof $8 \nearrow 9 \searrow 4$ ($\det=20$), yet in the golden-ratio window $a \in \bigl(\frac{5+\sqrt{17}}{4}, \frac{3+\sqrt{5}}{2}\bigr]$ (e.g.\ $a = 5/2$), $G_{\mathrm{swap}}(aI_4) \succ 0$ while both $G_{\mathrm{link}}(aI_4)$ and the $9\times 9$ roof fail positive definiteness. Every positive contraction induces a $d$-parameter classical saddle variety preserving the Rogers dilogarithm sum $\sum_{j=1}^r L(1-X_j) = \sum_{a=1}^d L(1-Y_a)$.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction, Preliminaries, and Summary of Results}\label{sec:intro}
+
+Let $G \in \QQ^{r\times r}$ be a rational symmetric positive-definite ($G \succ 0$) matrix, and write $Q_G(n) := \frac{1}{2} n^\top G n$, $(q)_j := \prod_{k=1}^j (1 - q^k)$, and $D(n) := \prod_{i=1}^r (q)_{n_i}$ for $n \in \ZZ_{\ge 0}^r$. A \emph{positive contraction} of $G$ to rank $d$ ($1 \le d < r$) consists of a nonnegative integer matrix $T \in \ZZ_{\ge 0}^{d\times r}$ (with no zero columns) and a rational symmetric matrix $A \in \QQ^{d\times d}$ such that for every $m \in \ZZ_{\ge 0}^d$ and every $0 < q < 1$,
+\begin{equation}\label{eq:contraction}
+  \sum_{\substack{n \in \ZZ_{\ge 0}^r \\ T n = m}} \frac{q^{Q_G(n)}}{D(n)}
+  \;=\;
+  \frac{q^{Q_A(m)}}{D(m)}.
+\end{equation}
+Equivalently, retaining $d$ independent fugacities $z = (z_1,\dots,z_d)$ and specializing source fugacities via $w_j = \prod_{a=1}^d z_a^{T_{aj}}$, the multivariate unshifted Nahm sum $\sum_{n \ge 0} q^{Q_G(n)} w^n / D(n)$ collapses identically to the lower-rank Nahm sum $\sum_{m \ge 0} q^{Q_A(m)} z^m / D(m)$ while preserving all $d$ conserved charges $m = Tn$.
+
+A canonical constructive mechanism producing positive contractions is the \emph{quiver linking move} introduced by Ekholm, Kucharski, and Longhi~\cite{EkholmKucharskiLonghi2020} and analyzed systematically in the knots--quivers correspondence by Jankowski, Kucharski, Larragu\'{\i}vel, Noshchenko, and Su\l{}kowski~\cite[Definition~4, equations~(9--10), Theorem~5]{JKLNS2023} and in the unlinking framework of Kucharski, Larragu\'{\i}vel, Noshchenko, and Su\l{}kowski~\cite{KLNS2023}. We make no priority claim for the linking move itself. Given a symmetric matrix $A \in \QQ^{r\times r}$ and two distinct indices $i \neq j$, the \emph{forward EKL link} on $(i,j)$ produces an $(r+1)\times(r+1)$ symmetric matrix $G' = \operatorname{link}(A; i,j)$ with new index $b$ defined by
+\begin{equation}\label{eq:fwd_link}
+  G'_{ij} = G'_{ji} = A_{ij} + 1, \qquad
+  G'_{bk} = A_{ik} + A_{jk} \;\;(\forall k \le r), \qquad
+  G'_{bb} = A_{ii} + A_{jj} + 2 A_{ij},
+\end{equation}
+and $G'_{k\ell} = A_{k\ell}$ for all other pairs $\{k,\ell\}\neq\{i,j\}$. In quadratic-form terms, with $(Tn)_i = n_i + n_b$, $(Tn)_j = n_j + n_b$, and $(Tn)_k = n_k$ ($k\notin\{i,j,b\}$),
+\begin{equation}\label{eq:fwd_quad}
+  Q_{G'}(n) \;=\; Q_A(Tn) + n_i n_j,
+\end{equation}
+so summing over $n_b$ for fixed $m = Tn$ executes the finite $q$-Chu--Vandermonde identity $\sum_{k=0}^{\min(m_i,m_j)} q^{(m_i-k)(m_j-k)}/\bigl((q)_{m_i-k}(q)_{m_j-k}(q)_k\bigr) = 1/\bigl((q)_{m_i}(q)_{m_j}\bigr)$~\cite{GasperRahman2004} and verifies~\eqref{eq:contraction} identically.
+
+To keep this paper completely self-contained, we record the foundational low-weight and fan properties of~\eqref{eq:contraction} in Proposition~\ref{prop:foundations} and give its complete proof in Appendix~\ref{app:foundations}.
+
+\begin{proposition}[Unimodular Fan, Low-Weight Layers, and Codimension 1--2 Converse]\label{prop:foundations}
+Let $(G,T,A)$ be a positive contraction~\eqref{eq:contraction} with $G \succ 0$ and $1 \le d < r$, and set $H := G - T^\top A T$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=2pt]
+\item \emph{Unimodular Fan:} The minimizing occupations as $q \to 0^+$ form a unimodular fan subdividing $\RR_{\ge 0}^d$ into simplicial cones spanned by $d$-column blocks $T_I$ ($\det T_I = \pm 1$), on each of which $G_{II} = T_I^\top A T_I$ (so $A \succ 0$ and $H_{II} = 0$), while $n^\top H n \ge 0$ for all $n \in \RR_{\ge 0}^r$.
+\item \emph{Singletons, Pure Axes, and $d \ge 2$:} Each unit fiber $m = e_a$ fixes a unique retained singleton $s_a$ with $T_{:, s_a} = e_a$ and $A_{aa} = G_{s_a, s_a}$. Identifying target labels with $S = \{s_1,\dots,s_d\}$ ($T_{:,S} = I_d$), we have $H_{ii} = 0$, $H_{ic} \ge 0$ ($i \in S$), and no extra column can lie on a single axis ($T_c = k e_i$ with $k \ge 2$ is forbidden by positivity). In particular, no proper positive contraction exists with $d = 1$.
+\item \emph{Pair and Triple Layers:} For $i \neq j$ in $S$, $d_{ij} := H_{ij} = G_{ij} - A_{ij} \in \ZZ_{\ge 0}$ counts the weight-$2$ columns $b$ with $T_b = e_i + e_j$, and their half-diagonal offsets $H_{bb}/2$ are precisely $\{0,1,\dots,d_{ij}-1\}$ once each; moreover, at least one $d_{ij} \ge 1$. For any triple multiset $K$ of three retained labels not all equal (multiplicity vector $[K]$, $h = 2$ if a label repeats and $h = 1$ otherwise, $\Delta = Q_{G_{SS}}([K]) - Q_A([K])$),
+\begin{equation}\label{eq:triple_layer}
+  \frac{1 - q^\Delta}{1 - q^h}
+  \;=\;
+  \sum_{\substack{b,k:\, T_b+e_k=[K] \\ |T_b|=2}} q^{H_{bb}/2 + H_{bk}}
+  \;+\;
+  (1 - q) \sum_{c:\, T_c = [K]} q^{H_{cc}/2}.
+\end{equation}
+\item \emph{Codimension 1--2 Converse:} If $r - d \in \{1,2\}$, then $(G,T,A)$ factors as a composition of $r - d$ reverse EKL linking moves.
+\end{enumerate}
+\end{proposition}
+
+While~\cite{JKLNS2023,KLNS2023} analyze formal equal-rank linking and unlinking moves on symmetric quivers without positivity constraints, imposing strict positive definiteness ($G \succ 0$) on rank-reducing contractions~\eqref{eq:contraction} produces rigid geometric, graph-theoretic, and toric phenomena that we resolve completely in Theorems~\ref{thm:inverse}--\ref{thm:codim34} (Table~\ref{tab:witnesses}).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Flagship positive-definite witness matrices formally verified in Lean~4.37.1 (\nolinkurl{lean/NahmContractionRigidity1699.lean}, 84 theorems) and Python/pytest.}\label{tab:witnesses}
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+Matrix & Size & Ring & $\det(G)$ & Contractions & Role in Paper \\
+\midrule
+$G_{P_3}(\diag(10,11,12))$ & $5\times 5$ & $\ZZ$ & $3269$ & $2$ (depth $1$) & Non-isomorphic rank-$4$ irreducibles ($\det=2279$) \\
+$G_{K_3}(3)$ vs.\ $G_{K_3}(2)$ & $6\times 6$ & $\ZZ$ & $32$ vs.\ $4$ & $3$ vs.\ $12$ & Sharp $a=3$ matching lock vs.\ rank-$3$ escape \\
+$G_{C_4}^{\mathrm{shared}}$ & $6\times 6$ & $\frac{1}{2}\ZZ$ & $1$ & $6$ (depth $2$) & Shared-midpoint realization of $\cM(C_4)$ \\
+$G_5$ ($2G_5 \in \ZZ^{5\times 5}$) & $5\times 5$ & $\frac{1}{2}\ZZ$ & $3/2$ & $3$ (depths $1,2$) & Minimal half-integer rank gap ($3$ vs.\ stuck $4$) \\
+$G_{5,\ZZ}^{(6)}$ & $5\times 5$ & $\ZZ_{\ge 0}$ & $6$ & $3$ (depths $1,2$) & Minimal pure-integer nonnegative rank gap \\
+$G_{5,\ZZ}^{(1)}$ & $5\times 5$ & $\ZZ_{>0}$ & $1$ & $3$ (depths $1,2$) & Minimal strictly positive unimodular rank gap \\
+$G_6$ & $6\times 6$ & $\ZZ$ & $35$ & $3$ (depths $1,2$) & Base-vertex pure-integer rank gap ($4$ vs.\ $5$) \\
+$G_{P_4}(3)$ & $7\times 7$ & $\ZZ$ & $96$ & $4$ (depths $1,2$) & Factor-$2$ greedy gap seed ($G_{P_4}(3)^{\oplus k}$) \\
+$G_{\mathrm{AND}}$ ($M=4$) & $11\times 11$ & $\ZZ$ & $2592$ & $9$ (depth $3$) & PD $2$-variable $P_3$ + $2$-input AND-gate \\
+$G_{\mathrm{swap}}(3I_4)$ & $8\times 8$ & $\ZZ$ & $40$ & $0$ EKL links & Atomic codim-$4$ $C_4$ flop; PD roof $G_9$ ($\det=20$) \\
+$G_{\mathrm{swap}}(\frac{5}{2}I_4)$ & $8\times 8$ & $\frac{1}{2}\ZZ$ & $6$ & $0$ EKL links & Golden-ratio window: PD while $G_{\mathrm{link}}, G_9 \not\succ 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Inverse Structure, Determinant Law, and PD Monotonicity}\label{sec:inverse}
+
+\begin{theorem}[Exact $G^{-1}$ Characterization, Determinant Law, and Universal PD Monotonicity]\label{thm:inverse}
+Let $G \in \QQ^{r\times r}$ be symmetric and invertible.
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Inverse Characterization.} A triple $(i,b,j)$ of distinct indices in $\{1,\dots,r\}$ is a reverse EKL linking move of $G$ (meaning $G = \operatorname{link}(G'; i,j)$ with new coordinate $b$ for the $(r-1)\times(r-1)$ matrix $G'$ obtained by subtracting $1$ from $G_{ij}, G_{ji}$ and deleting row/column $b$) if and only if
+\begin{equation}\label{eq:revlink_iff}
+  G(e_b - e_i - e_j) \;=\; -(e_i + e_j)
+  \quad\Longleftrightarrow\quad
+  (G^{-1})_{:,i} + (G^{-1})_{:,j} \;=\; e_i + e_j - e_b.
+\end{equation}
+Every such root vector $w := e_b - e_i - e_j$ satisfies $w^\top G w = 2$.
+\item \textbf{Forward-Link Block Congruence and Determinant Law.} Let $G \succ 0$ have size $r\times r$, let $i \neq j$, and let $G' = \operatorname{link}(G; i,j)$ of size $(r+1)\times(r+1)$ with new last index $b$. With $u := e_i + e_j \in \RR^r$, $v := e_i - e_j \in \RR^r$, and the unimodular shear $U := \bigl(\begin{smallmatrix} I_r & -u \\ 0 & 1 \end{smallmatrix}\bigr)$ ($\det U = 1$),
+\begin{equation}\label{eq:block_cong}
+  U^\top G' U
+  \;=\;
+  \diag\!\Bigl(G - \tfrac{1}{2} v v^\top,\; 0\Bigr)
+  + \tfrac{1}{2}(e_i + e_j - 2 e_b)(e_i + e_j - 2 e_b)^\top.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:det_law}
+  \det(G') \;=\; \det(G)\,\bigl(2 - (e_i - e_j)^\top G^{-1} (e_i - e_j)\bigr),
+\end{equation}
+and $G' \succ 0$ if and only if $(e_i - e_j)^\top G^{-1} (e_i - e_j) < 2$.
+\item \textbf{Universal PD Monotonicity.} If $G \succ 0$ and $(i,b,j)$ is any reverse EKL linking move of $G$, then the reduced matrix $G'$ is \emph{always} strictly positive definite ($G' \succ 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Expanding the $k$-th entry of $G(e_b - e_i - e_j) = -(e_i + e_j)$ yields $G_{bk} = G_{ik} + G_{jk}$ for $k \notin \{i,j,b\}$, $G_{bi} = G_{ii} + (G_{ij} - 1)$, $G_{bj} = (G_{ij} - 1) + G_{jj}$, and $G_{bb} = G_{bi} + G_{bj} = G_{ii} + G_{jj} + 2(G_{ij}-1)$, which is verbatim~\eqref{eq:fwd_link} for $G'$. Left-multiplying by $G^{-1}$ gives $e_b - e_i - e_j = -G^{-1}(e_i + e_j)$, i.e.\ $(G^{-1})_{:,i} + (G^{-1})_{:,j} = e_i + e_j - e_b$. Finally, $w^\top G w = (e_b - e_i - e_j)^\top (-(e_i + e_j)) = 1 + 1 = 2$.
+
+(b) In block form on $(\{1,\dots,r\},\{b\})$, $G' = \bigl(\begin{smallmatrix} G + E_{ij} + E_{ji} & G u \\ u^\top G & u^\top G u \end{smallmatrix}\bigr)$, where $E_{ij} + E_{ji} = e_i e_j^\top + e_j e_i^\top = \frac{1}{2}(u u^\top - v v^\top)$ satisfies $(E_{ij}+E_{ji})u = u$. Direct block multiplication yields
+\[
+  U^\top G' U
+  \;=\;
+  \begin{pmatrix} G + \frac{1}{2} u u^\top - \frac{1}{2} v v^\top & -u \\ -u^\top & 2 \end{pmatrix}
+  \;=\;
+  \diag\!\Bigl(G - \tfrac{1}{2} v v^\top,\, 0\Bigr) + \tfrac{1}{2}\begin{pmatrix} u \\ -2 \end{pmatrix}\begin{pmatrix} u^\top & -2 \end{pmatrix},
+\]
+which is~\eqref{eq:block_cong}. The Schur complement of the $(b,b)$ pivot $2 > 0$ in $U^\top G' U$ is precisely $G - \frac{1}{2} v v^\top$. Since $\det U = 1$, the matrix determinant lemma gives
+\[
+  \det(G') \;=\; 2 \det\!\bigl(G - \tfrac{1}{2} v v^\top\bigr)
+  \;=\; 2 \det(G)\bigl(1 - \tfrac{1}{2} v^\top G^{-1} v\bigr)
+  \;=\; \det(G)\bigl(2 - v^\top G^{-1} v\bigr).
+\]
+By Haynsworth's inertia identity with positive pivot $2$, $G' \succ 0 \iff U^\top G' U \succ 0 \iff G - \frac{1}{2} v v^\top \succ 0 \iff I - \frac{1}{2}(G^{-1/2}v)(G^{-1/2}v)^\top \succ 0 \iff v^\top G^{-1} v < 2$.
+
+(c) Let $z \in \RR^{r-1}\setminus\{0\}$ (indexed by $\{1,\dots,r\}\setminus\{b\}$, extended by $z_b = 0$) and define $\tilde{z} := z + z_i w \in \RR^r$, i.e.\ $\tilde{z}_i = 0$, $\tilde{z}_j = z_j - z_i$, $\tilde{z}_b = z_i$, and $\tilde{z}_k = z_k$ ($k\notin\{i,j,b\}$). If $\tilde{z} = 0$, then $z_i = \tilde{z}_b = 0$, $z_j = \tilde{z}_j + z_i = 0$, and $z_k = 0$ for all other $k$, contradicting $z \neq 0$. Thus $\tilde{z} \neq 0$, while $T\tilde{z} = z$ and $\tilde{z}_i \tilde{z}_j = 0$, so by~\eqref{eq:fwd_quad},
+\[
+  z^\top G' z \;=\; (T\tilde{z})^\top G' (T\tilde{z}) + 2\tilde{z}_i\tilde{z}_j \;=\; \tilde{z}^\top G \tilde{z} \;>\; 0. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Algorithmic Speedup Over Combinatorial Fiber Sieving]
+Equation~\eqref{eq:revlink_iff} yields an exact reverse-link detector directly from $G$: compute $M = G^{-1}$ once in $O(r^3)$ time and scan unordered pairs $(i,j)$ in $O(r^2)$ vector checks for $M_{:,i} + M_{:,j} = e_i + e_j - e_b$ (rejecting in $O(1)$ whenever $M_{ii}+M_{ij}\neq 1$ or $M_{ji}+M_{jj}\neq 1$). By Theorem~\ref{thm:inverse}(c), every recursive reduction preserves $G \succ 0$ automatically. On five canonical Nahm matrices ($D_5$, $D_5^{-1}$, the $40/11$ $E_7$-type rank-$7$ matrix, the $110/23$ $E_8$-type rank-$8$ matrix, and its inverse), this exact $G^{-1}$ DAG enumerator matches the exhaustive pair/triple fiber sieve of~\eqref{eq:triple_layer} with $100\%$ parity (Table~\ref{tab:bench}) while running $18.1\times$ faster warm on arm64 CPU ($4.93\,\mathrm{ms}$ vs.\ $89.57\,\mathrm{ms}$ in exact SymPy rational arithmetic). Note that the $G^{-1}$ detector enumerates iterated EKL linkings, which exhausts all positive contractions for $r-d \le 3$ (Theorem~\ref{thm:codim34}(c)) but misses atomic codimension-$4$ flops (Theorem~\ref{thm:codim34}(d)).
+\end{remark}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Parity and warm wall-clock benchmark (arm64 CPU, exact SymPy rationals, zero transfers) comparing the exhaustive pair/triple fiber sieve with the Theorem~\ref{thm:inverse} $G^{-1}$ reverse-link DAG enumerator.}\label{tab:bench}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Matrix & Rank & Proper Contractions (Fiber Sieve) & $G^{-1}$ DAG States & Exact Parity \\
+\midrule
+$D_5$ & $5$ & $0$ & $0$ & \checkmark \\
+$D_5^{-1}$ & $5$ & $3$ & $3$ & \checkmark \\
+$E_7$ ($40/11$) & $7$ & $3$ & $3$ & \checkmark \\
+$E_8$ ($110/23$) & $8$ & $0$ & $0$ & \checkmark \\
+$E_8^{-1}$ & $8$ & $0$ & $0$ & \checkmark \\
+\midrule
+\multicolumn{2}{@{}l}{Total warm time (all $5$ matrices)} & $89.57\,\mathrm{ms}$ & $4.93\,\mathrm{ms}$ & $18.15\times$ speedup \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Odd-Pseudoforest Obstruction and Matching-Complex Realization}\label{sec:matching}
+
+Given a symmetric invertible matrix $G \in \QQ^{r\times r}$, what combinatorial graphs can arise from its simultaneous reverse links? The answer is governed precisely by the kernel of the unsigned edge--vertex incidence matrix $B \in \{0,1\}^{|V|\times|E|}$ (column $B_{:,e} = e_u + e_v$ for $e = \{u,v\} \in E$). Recall that a finite simple graph $H = (V,E)$ satisfies $\ker_{\RR}(B) = \{0\}$ if and only if every connected component of $H$ is either a tree or an odd-unicyclic graph (a single odd cycle with trees attached)---an \emph{odd-pseudoforest} (containing neither even cycles nor two odd cycles in the same connected component).
+
+\begin{theorem}[Odd-Pseudoforest Obstruction and Sharp Matching-Complex Realization]\label{thm:matching}
+Let $H = (V,E)$ be a finite simple graph with unsigned incidence matrix $B \in \{0,1\}^{|V|\times|E|}$.
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Incidence-Kernel / Even-Cycle Obstruction.} Suppose an invertible symmetric matrix $G \in \QQ^{r\times r}$ realizes each edge $e = \{u_e, v_e\} \in E$ on distinct vertex indices $V \subseteq \{1,\dots,r\}$ via a reverse EKL link $(u_e, b_e, v_e)$. Then for every $c \in \ker_{\RR}(B)$, the midpoint combination $z := \sum_{e \in E} c_e e_{b_e}$ satisfies $G z = 0$, hence
+\begin{equation}\label{eq:midpoint_cancel}
+  \sum_{e \in E} c_e e_{b_e} \;=\; 0.
+\end{equation}
+In particular, on any even cycle $e_0,\dots,e_{2k-1}$ one has $\sum_{t=0}^{2k-1} (-1)^t e_{b_{e_t}} = 0$. Therefore, if the midpoints $\{b_e : e \in E\}$ are pairwise distinct (they need not be disjoint from $V$), then $\ker_{\RR}(B) = \{0\}$, i.e.\ $H$ \emph{must be an odd-pseudoforest}.
+\item \textbf{Sharp Converse Realization at $A \succeq 3 I_V$.} Conversely, let $H = (V,E)$ be \emph{any} odd-pseudoforest ($\ker_{\RR}(B) = \{0\}$) and let $A \in \QQ^{|V|\times|V|}$ be any symmetric matrix with $A \succeq 3 I_V$. Define the $(|V|+|E|)\times(|V|+|E|)$ symmetric matrix
+\begin{equation}\label{eq:GH_def}
+  G_H(A)
+  \;:=\;
+  \begin{pmatrix} A & (A - I_V) B \\ B^\top (A - I_V) & B^\top (A - I_V) B \end{pmatrix}
+  \;=\;
+  \begin{pmatrix} I_V \\ B^\top \end{pmatrix}(A - I_V)\begin{pmatrix} I_V & B \end{pmatrix}
+  + \begin{pmatrix} I_V & 0 \\ 0 & 0 \end{pmatrix}.
+\end{equation}
+Then $G_H(A) \succ 0$, and for every matching $M \subseteq E$ the matrix $G_H^{(M)}$ obtained by executing the reverse links $\{(u, b_e, v) : e = \{u,v\} \in M\}$ satisfies
+\begin{equation}\label{eq:GH_M_quad}
+  w^\top G_H^{(M)} w
+  \;=\;
+  (w_V + B' w_{E'})^\top (A - I_V)(w_V + B' w_{E'})
+  + w_V^\top (I_V - E_M) w_V,
+\end{equation}
+where $E' = E\setminus M$, $B' = B_{:,E'}$, and $E_M = \sum_{\{u,v\}\in M} (e_u e_v^\top + e_v e_u^\top)$ is the matching adjacency matrix. Moreover, the reverse EKL links of $G_H^{(M)}$ are \emph{precisely} the triples $(u, b_f, v)$ for edges $f = \{u,v\} \in E\setminus M$ vertex-disjoint from $M$. Consequently, the entire reverse-linking DAG of $G_H(A)$ is isomorphic to the face poset of the matching complex $\cM(H)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) For each $e \in E$, $w_e := e_{b_e} - e_{u_e} - e_{v_e}$ satisfies $G w_e = -(e_{u_e} + e_{v_e}) = -B_{:,e}$ by Theorem~\ref{thm:inverse}(a). For any $c \in \ker_{\RR}(B)$, $B c = 0$, so
+\[
+  z \;:=\; \sum_{e \in E} c_e w_e \;=\; \sum_{e \in E} c_e e_{b_e} - B c \;=\; \sum_{e \in E} c_e e_{b_e}
+\]
+satisfies $G z = -\sum_{e \in E} c_e B_{:,e} = -Bc = 0$. Invertibility of $G$ forces $z = 0$, giving~\eqref{eq:midpoint_cancel}. On an even cycle $v_0 - v_1 - \dots - v_{2k-1} - v_0$, the alternating vector $c_{e_t} = (-1)^t$ lies in $\ker B$ by telescoping cancellation; similarly, on a bowtie or barbell joining two odd cycles, a signed walk assigns $\pm 1$ around both cycles and $\pm 2$ along any connecting path to give a nonzero vector in $\ker B$. If all $b_e$ are pairwise distinct, the basis vectors $\{e_{b_e}\}$ are linearly independent, forcing $c = 0$, hence $\ker_{\RR}(B) = \{0\}$.
+
+(b) Since $A - I_V \succeq 2 I_V \succ 0$,~\eqref{eq:GH_def} gives $w^\top G_H(A) w = (w_V + B w_E)^\top (A - I_V)(w_V + B w_E) + \|w_V\|_2^2 \ge 0$, with equality iff $w_V = 0$ and $B w_E = 0$, hence $w = 0$ because $\ker B = \{0\}$. Thus $G_H(A) \succ 0$.
+
+Executing the reverse links for a matching $M \subseteq E$ deletes columns $\{b_e : e \in M\}$ and subtracts $E_M$ from the top-left $V \times V$ block, yielding~\eqref{eq:GH_M_quad} directly. Because $M$ is a matching, $I_V - E_M$ splits into $[1]$ blocks on uncovered vertices $x \notin V(M)$ and $\bigl(\begin{smallmatrix} 1 & -1 \\ -1 & 1 \end{smallmatrix}\bigr)$ blocks on matched edges $\{u,v\} \in M$, so
+\[
+  w_V^\top (I_V - E_M) w_V \;=\; \sum_{x \notin V(M)} w_x^2 + \sum_{\{u,v\}\in M} (w_u - w_v)^2 \;\ge\; 0,
+\]
+with kernel $\ker(I_V - E_M) = \{w_V : w_x = 0\;\forall x \notin V(M),\; w_u = w_v\;\forall \{u,v\}\in M\}$. In particular, every integer vector $w_V \in \ker(I_V - E_M) \cap \ZZ^V$ has even coordinate sum $\sum_{x\in V} w_x = \sum_{\{u,v\}\in M} 2 w_u \equiv 0 \pmod 2$.
+
+Now let $(i,b,j)$ be \emph{any} reverse EKL link of $G_H^{(M)}$, with 3-sparse integer root vector $w = e_b - e_i - e_j = (w_V, w_{E'})$ satisfying $w^\top G_H^{(M)} w = 2$. Set $v := w_V + B' w_{E'} \in \ZZ^V$. Since $A - I_V \succeq 2 I_V$,~\eqref{eq:GH_M_quad} gives
+\[
+  2 \;=\; w^\top G_H^{(M)} w \;\ge\; 2\|v\|_2^2 + w_V^\top (I_V - E_M) w_V.
+\]
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item If $w_V \notin \ker(I_V - E_M)$, then $w_V^\top(I_V - E_M)w_V \ge 1$ (being a positive integer); if $v \neq 0$, then $2\|v\|_2^2 \ge 2$ gives $2\|v\|_2^2 + w_V^\top(I_V - E_M)w_V \ge 3 > 2$, contradiction. Hence $v = 0$.
+\item If $w_V \in \ker(I_V - E_M)$, then $\sum_{x \in V} (w_V)_x \equiv 0 \pmod 2$, and every column of $B'$ has sum $2$, so $\sum_{x\in V} v_x \equiv 0 \pmod 2$. Since $\|v\|_2^2 \equiv \sum_{x\in V} v_x \equiv 0 \pmod 2$, any $v \neq 0$ has $\|v\|_2^2 \ge 2$, giving $2\|v\|_2^2 \ge 4 > 2$, contradiction. Hence again $v = 0$.
+\end{itemize}
+Thus $v = w_V + B' w_{E'} = 0$ unconditionally. Substituting $v = 0$ into~\eqref{eq:GH_M_quad} gives
+\[
+  G_H^{(M)} w \;=\; \begin{pmatrix} (I_V - E_M) w_V \\ 0 \end{pmatrix} \;=\; -(e_i + e_j).
+\]
+Because the $E'$-block vanishes, neither $i$ nor $j$ can lie in $E'$, so $i,j \in V$. If $b \in V$ as well, then $w_{E'} = 0$ would force $0 = v = w_V = e_b - e_i - e_j \neq 0$, impossible. Therefore $b = b_f \in E'$ for a unique unmatched edge $f \in E \setminus M$, whence $0 = w_V + B' w_{E'} = -(e_i + e_j) + B_{:,f}$ forces $f = \{i,j\}$. Finally, $(I_V - E_M)(-(e_i+e_j)) = -(e_i+e_j)$ simplifies to $E_M(e_i + e_j) = 0$; since $E_M$ is nonnegative, neither $i$ nor $j$ is covered by $M$. Conversely, every edge $f = \{i,j\} \in E\setminus M$ disjoint from $V(M)$ satisfies $w_V + B' w_{E'} = 0$ and $(I_V - E_M)w_V = -(e_i+e_j)$, so $(i,b_f,j)$ is a valid reverse link yielding $G_H^{(M\cup\{f\})}$.
+\end{proof}
+
+\begin{proposition}[Double Sharpness of Theorem~\ref{thm:matching}]\label{prop:sharp}
+Both hypotheses in Theorem~\ref{thm:matching} are sharp:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Sharpness of $a = 3$:} For $H = K_3$, $G_{K_3}(3)$ ($\det = 32$) has strictly the $3$ single-edge contractions of $\cM(K_3)$ (maximal depth $1$), whereas $G_{K_3}(2)$ ($\det = 4$, strictly positive definite) escapes $\cM(K_3)$ with $12$ proper contractions collapsing all the way to rank~$3$, e.g.\ $(0,3,1) \to (0,5,4) \to (1,4,2)$.
+\item \textbf{Sharpness of Distinct Midpoints:} Sharing midpoints across alternating edges of $C_4$ ($b_0=b_1=4$, $b_2=b_3=5$) cancels~\eqref{eq:midpoint_cancel} ($e_4 - e_4 + e_5 - e_5 = 0$) and produces the $6\times 6$ unimodular ($\det = 1$) half-integer positive-definite matrix
+\[
+  2 G_{C_4}^{\mathrm{shared}} \;=\;
+  \begin{pmatrix}
+    3 & 0 & 1 & 0 & 1 & 1 \\
+    0 & 3 & 0 & -1 & 1 & -1 \\
+    1 & 0 & 3 & 0 & 1 & 1 \\
+    0 & -1 & 0 & 3 & -1 & 1 \\
+    1 & 1 & 1 & -1 & 2 & 0 \\
+    1 & -1 & 1 & 1 & 0 & 2
+  \end{pmatrix},
+\]
+whose entire contraction poset (fiber-sieve count $6$: four edges and two perfect matchings $\{(0,4,1),(2,5,3)\}$ and $\{(0,5,3),(1,4,2)\}$) is isomorphic to $\cM(C_4)$.
+\end{enumerate}
+\end{proposition}
+
+\section{Failure of Confluence, Sharp \texorpdfstring{$r = 5$}{r = 5} Rank-Gap Minimality, and a PD AND-Gate}\label{sec:confluence}
+
+Viewing reverse EKL linking as a rewrite system on positive-definite rational symmetric matrices, Theorem~\ref{thm:matching} immediately reveals severe failure of confluence: any odd-pseudoforest whose maximal matchings differ in cardinality or isomorphism type produces a positive-definite matrix with inequivalent irreducible normal forms. We establish the exact rank threshold $r = 5$ over $\QQ$ and $\ZZ$, exhibit sharp minimal witnesses including a strictly positive unimodular $5\times 5$ rank-gap matrix, and construct a positive-definite Boolean AND-gate.
+
+\begin{theorem}[Failure of Confluence, Sharp $r = 5$ Rank-Gap Minimality, Factor-2 Gap, and PD AND-Gate]\label{thm:confluence}
+Reverse EKL linking on positive-definite symmetric matrices fails confluence in the following exact ways:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Non-Unique Normal Form at Rank~$5$ (Pure Integer):} Taking $H = P_3$ ($E = \{\{0,1\},\{1,2\}\}$) and $A = \diag(10,11,12)$ gives $G_{P_3}(A) \succ 0$ ($\det = 3269$), which admits exactly two reverse links $(0,3,1)$ and $(1,4,2)$. Both lead to irreducible rank-$4$ positive-definite matrices of equal determinant $2279$ that are non-isomorphic even up to coordinate permutation: their diagonals are $(10,11,12,21)$ (trace $54$) versus $(10,11,12,19)$ (trace $52$).
+\item \textbf{Sharp $r = 5$ Minimality for Rank Gaps (Over $\QQ$, $\ZZ_{\ge 0}$, and Unimodular $\ZZ_{>0}$):} \emph{No} rational symmetric positive-definite matrix of rank $r \le 4$ admits a rank gap (two maximal reverse-link sequences terminating at different irreducible ranks). Conversely, at $r = 5$, rank gaps occur over half-integers, nonnegative integers, and strictly positive unimodular integers:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{Half-integer ($G_5 = \frac{1}{2} M_5$, $\det = 3/2$):}
+\[
+  M_5 \;=\;
+  \begin{pmatrix}
+    4 & 0 & 1 & 2 & 3 \\
+    0 & 4 & -1 & 2 & -1 \\
+    1 & -1 & 2 & 0 & 1 \\
+    2 & 2 & 0 & 4 & 2 \\
+    3 & -1 & 1 & 2 & 4
+  \end{pmatrix}
+\]
+has leading minors $2, 4, 3, 3, 3/2$ for $G_5$ and complete contraction set consisting of $((0,3,1),)$, $((0,3,1),(2,0,4))$, and $((0,4,2),)$ (reaching rank~$3$, $\det = 5/2$, versus permanently trapped rank~$4$).
+\item \emph{Pure-integer nonnegative ($G_{5,\ZZ}^{(6)}$, $\det = 6$) and strictly positive unimodular ($G_{5,\ZZ}^{(1)}$, $\det = 1$):}
+\[
+  G_{5,\ZZ}^{(6)} \;=\;
+  \begin{pmatrix}
+    2 & 0 & 2 & 1 & 2 \\
+    0 & 2 & 0 & 1 & 1 \\
+    2 & 0 & 4 & 1 & 3 \\
+    1 & 1 & 1 & 2 & 2 \\
+    2 & 1 & 3 & 2 & 4
+  \end{pmatrix},
+  \qquad
+  G_{5,\ZZ}^{(1)} \;=\;
+  \begin{pmatrix}
+    3 & 1 & 4 & 3 & 5 \\
+    1 & 1 & 2 & 1 & 2 \\
+    4 & 2 & 8 & 5 & 9 \\
+    3 & 1 & 5 & 4 & 6 \\
+    5 & 2 & 9 & 6 & 11
+  \end{pmatrix}
+\]
+are strictly positive definite (leading minors $2,4,8,8,6$ and $3,2,4,2,1$ respectively) and each has complete contraction set $\bigl\{((0,4,3),),\; ((1,4,2),),\; ((1,4,2),(0,3,1))\bigr\}$. Executing $(1,4,2)\to(0,3,1)$ reaches rank~$3$ ($\det = 5$ and $\det = 3$), whereas $(0,4,3)$ traps permanently at irreducible rank~$4$ ($\det = 8$ and $\det = 2$).
+\end{itemize}
+\item \textbf{Base-Vertex $6\times 6$ Pure-Integer Rank-Gap Witness:} The integer matrix
+\[
+  G_6 \;=\;
+  \begin{pmatrix}
+    3 & 0 & 0 & 0 & 2 & 2 \\
+    0 & 3 & -1 & 0 & 2 & -1 \\
+    0 & -1 & 3 & 2 & -1 & 2 \\
+    0 & 0 & 2 & 3 & 0 & 2 \\
+    2 & 2 & -1 & 0 & 4 & 1 \\
+    2 & -1 & 2 & 2 & 1 & 4
+  \end{pmatrix}
+\]
+is strictly positive definite (leading minors $3, 9, 24, 36, 45, 35$; $\det G_6 = 35$) with initial reverse links acting strictly on base singletons $\{0,1,2,3\}$ and complete contraction set $\bigl\{((0,4,1),),\; ((0,4,1),(0,5,3)),\; ((0,5,2),)\bigr\}$: $(0,4,1)\to(0,5,3)$ reaches rank~$4$, whereas $(0,5,2)$ traps at irreducible rank~$5$ ($\det = 33$).
+\item \textbf{Infinite Factor-$2$ Greedy Rank-Gap Family:} For $H = P_4$, $G_{P_4}(3)$ ($7\times 7$, leading minors $3, 9, 27, 81, 108, 108, 96$) has maximal reductions of length $1$ via $(1,5,2)$ (rank~$6$) versus length $2$ via $(0,4,1)\to(2,6,3)$ (rank~$5$). Taking $k$ disjoint block copies $G_{P_4}(3)^{\oplus k}$ ($7k\times 7k$, $\det = 96^k$) yields maximal reverse-linking reductions of length $k$ versus $2k$---an exact factor-$2$ greedy-vs.-optimal rank-drop gap for every $k \ge 1$.
+\item \textbf{$11\times 11$ Pure-Integer PD $2$-Input AND-Gate:} Coupling two independent $P_3$ variable gadgets---Variable~$1$ centered at $0$ with $\mathrm{T}=(0,6,1)$, $\mathrm{F}=(0,7,2)$ and Variable~$2$ centered at $3$ with $\mathrm{T}=(3,8,4)$, $\mathrm{F}=(3,9,5)$---on $A = 4 I_6$ to an output column $c = 10$ via $c = (3,-1,0,3,-1,0,2,3,2,3,6)^\top$ produces the $11\times 11$ integer matrix $G_{\mathrm{AND}} \succ 0$ ($\det = 2592$; $M=3$ is singular). Its entire reverse-linking DAG has exactly $9$ reachable states: the $4$ single-variable moves at depth~$1$, the $4$ truth assignments $(\mathrm{T},\mathrm{T})$, $(\mathrm{T},\mathrm{F})$, $(\mathrm{F},\mathrm{T})$, $(\mathrm{F},\mathrm{F})$ at depth~$2$ (all with $\det = 3402$), and a \emph{unique} depth-$3$ move $(0,10,3)$ reaching irreducible rank~$8$ if and only if both variables fired $\mathrm{T}$:
+\[
+  (\mathrm{T},\mathrm{T}) \mapsto 1, \qquad
+  (\mathrm{T},\mathrm{F}),\; (\mathrm{F},\mathrm{T}),\; (\mathrm{F},\mathrm{F}) \mapsto 0.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Positive definiteness of every initial witness in (a)--(e) is certified by exact Sylvester leading minors and explicit upper-triangular integer sum-of-squares factorizations $c\, G = L^\top \diag(p) L$ machine-verified in Lean~4.37.1 (\nolinkurl{lean/NahmContractionRigidity1699.lean}, Section~7), and positive definiteness of every reduced branch then follows unconditionally from Theorem~\ref{thm:inverse}(c) (\texttt{universal\_pd\_monotonicity}). For (a), (b), (c), and $G_{P_4}(3)$ in (d), the exhaustive fiber sieve certifies the \emph{complete} set of all positive contractions and confirms that every trapped branch has zero proper contractions.
+
+For the $r \le 4$ impossibility in~(b): by Proposition~\ref{prop:foundations}(ii), every proper contraction has target rank $d \ge 2$. A rank gap requires a branch of length $\ge 2$, hence $r \ge d + 2 \ge 4$, leaving only $r = 4$ with a length-$2$ contraction to $d = 2$. By Proposition~\ref{prop:foundations}(iv), $G$ must arise from a $2\times 2$ matrix $A = \bigl(\begin{smallmatrix} a & c \\ c & b \end{smallmatrix}\bigr) \succ 0$ via two forward EKL links. Since linking $(0,1)$ followed by $(0,2)$ or $(1,2)$ produces a singular matrix (kernel vector $e_0+e_1-e_2$), $G$ must be the double-link matrix $G_{\mathrm{double}}(a,b,c) = \operatorname{link}(\operatorname{link}(A;0,1);0,1)$. Solving~\eqref{eq:revlink_iff} over all $12$ unordered triples $(i,b',j)$ yields the standard move $(0,3,1)$ (which reaches rank~$2$ via $(0,2,1)$) and non-standard moves \emph{only} when $(a,c)=(2,-1)$ via $(0,3,2)$ or symmetrically $(b,c)=(2,-1)$ via $(1,3,2)$. Executing $(0,3,2)$ at $(a,c)=(2,-1)$ leaves $\bigl(\begin{smallmatrix} 2 & 1 & 0 \\ 1 & b & b-1 \\ 0 & b-1 & b \end{smallmatrix}\bigr)$, which still admits the reverse link $(0,1,2)$ identically for all $b$ (Lean-verified in \texttt{cert\_r4\_double\_nonstandard\_survives}) and reduces to rank~$2$. Thus no $r \le 4$ PD matrix admits a rank gap.
+
+For~(d), the disjoint-union forest $H = \bigsqcup_{t=1}^k P_4$ is an odd-pseudoforest ($\ker B = \{0\}$), and $G_{k P_4}(3 I_{4k})$ is permutation-congruent to $G_{P_4}(3)^{\oplus k}$. Applying Theorem~\ref{thm:matching}(b) directly with $A = 3 I_{4k} \succeq 3 I_V$ identifies the full reverse-linking DAG of $G_{P_4}(3)^{\oplus k}$ with the face poset of $\cM(k P_4) \cong \cM(P_4)^k$, whose maximal matchings have sizes $\sum_{t=1}^k \ell_t$ with $\ell_t \in \{1,2\}$, ranging from $k$ to $2k$.
+
+For~(e), the design equation for $(0,10,3)$ after $(0,6,1)$ and $(3,8,4)$ shifts $(G_{01}, G_{34})$ by $(-1,-1)$, giving $G_{10,1} = G_{01} - 1 + G_{31} = -1$ and $G_{10,4} = G_{04} + G_{34} - 1 = -1$; because the shared variable centers are $0$ and $3$, the compatibility identities $G_{10,7} = G_{10,0} + G_{10,2} = G_{0,7} + G_{3,7} = 3$ and $G_{10,9} = G_{10,3} + G_{10,5} = G_{0,9} + G_{3,9} = 3$ hold identically, keeping all four variable moves valid in $G_{\mathrm{AND}}$ while gating $(0,10,3)$ strictly on both shifts $G_{01}\mapsto G_{01}-1$ and $G_{34}\mapsto G_{34}-1$. The exact reverse-link sets at depth~$0$ ($4$ moves), all four depth-$1$ states ($2$ moves each), all four depth-$2$ states ($1,0,0,0$ moves), and depth~$3$ ($0$ moves) are kernel-checked in \texttt{cert\_G\_and\_truth\_table} and independently verified by exact rational $q$-series fiber checks at $q = 2^{-3}$.
+\end{proof}
+
+\section{PD Column Bound, Codimension-3 Rigidity, Codimension-4 Flop Breakdown, and Rogers Dilogarithm}\label{sec:codim34}
+
+We now turn to the converse problem: which positive contractions~\eqref{eq:contraction} must factor into reverse EKL linking moves? Throughout this section, let $(G,T,A)$ be a positive contraction with retained singleton set $S = \{0,\dots,d-1\}$ ($T_{:,S} = I_d$), excess matrix $H := G - T^\top A T$, and pair multiplicities $d_{ij} := H_{ij} \in \ZZ_{\ge 0}$ ($i \neq j$ in $S$). For every nonzero $v \in \ker T \setminus \{0\}$, $T v = 0$ implies
+\begin{equation}\label{eq:ker_pd}
+  v^\top H v \;=\; v^\top G v - (Tv)^\top A (Tv) \;=\; v^\top G v \;>\; 0,
+\end{equation}
+so $H$ is strictly positive definite on $\ker T$ independently of $A$.
+
+\begin{theorem}[PD Column Bound, Complete Codimension-3 Converse, Sharp Codimension-4 Flop Breakdown, and Rogers Dilogarithm Variety]\label{thm:codim34}
+Let $(G,T,A)$ be a positive contraction~\eqref{eq:contraction} with $G \succ 0$ and $H = G - T^\top A T$.
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Universal PD Column Inequality.} Every extra column $c \notin S$ satisfies
+\begin{equation}\label{eq:pd_col}
+  \sum_{i \in S} T_{ic} H_{ci}
+  \;<\;
+  \frac{1}{2} H_{cc} + \sum_{i < j \text{ in } S} T_{ic} T_{jc}\, d_{ij}.
+\end{equation}
+In particular:
+\begin{enumerate}[label=(\roman*),leftmargin=1.6em,itemsep=1pt]
+\item \emph{7-Ray $S_3$-Symmetric Smooth Toric Fan Obstruction:} No positive contraction with $T \in \{0,1\}^{3\times 7}$ consisting of the $7$ rays $e_0,e_1,e_2, b_{01}=e_0+e_1, b_{12}=e_1+e_2, b_{02}=e_0+e_2, w=e_0+e_1+e_2$ (simple edges $d_{01}=d_{12}=d_{02}=1$) can realize the Oda-type non-blow-down smooth subdivision of $\RR_{\ge 0}^3$ with corner cones $\{e_i, b_{ij}, b_{ik}\}$ and inner cones $\{w, b_{ij}, b_{jk}\}$.
+\item \emph{Simple-Edge Zero Excess:} For every simple edge ($d_{ij} = 1$, $H_{bb}=0$), $H_{bi} = H_{bj} = 0$, unconditionally forbidding any repeated-endpoint triple $T_c = 2e_i + e_j$ whenever $d_{ij} = 1$ in every codimension.
+\end{enumerate}
+\item \textbf{All-Codimension Weight-$2$ Endpoint Law and Multi-Edge Triangle Obstruction.} If every extra column $b \notin S$ has weight $|T_b| = 2$, then for every active pair $\{i,j\}$ ($d_{ij}\ge 1$) and offset $t \in \{0,\dots,d_{ij}-1\}$, $H_{b_{ij}^{(t)}, i} = H_{b_{ij}^{(t)}, j} = t$. Moreover, no positive-definite matrix can be built by any sequence of forward EKL links on edges of $S$ whose support graph contains a triangle (arbitrary multiplicities and interleaving), and no simple-graph weight-$2$ contraction ($d_{ij} \in \{0,1\}$) can contain a triangle, a cyclic $k$-star ($k\ge 3$), or a cyclic induced cycle $C_L$ ($L\ge 4$).
+\item \textbf{Complete Codimension-3 General-$T$ Converse.} Every positive contraction~\eqref{eq:contraction} of codimension $r - d \le 3$ (for every rank $d \ge 1$ and every nonnegative integer matrix $T \in \ZZ_{\ge 0}^{d\times r}$) factors as a composition of $r - d$ reverse EKL linking moves.
+\item \textbf{Sharp Breakdown at Codimension~$4$ (Atomic $C_4$ Toric-Flop Contraction).} The codimension-$3$ threshold in~(c) is best possible. At codimension $r - d = 4$, let $T \in \ZZ_{\ge 0}^{4\times 8}$ encode the four singletons $e_0,\dots,e_3$ and four edges of $C_4$ ($e_0+e_1, e_1+e_2, e_3+e_0, e_2+e_3$), and define $H_{\mathrm{swap}}$ from the linked $C_4$ excess matrix $H_{\mathrm{link}}$ of $(0,1)\to(1,2)\to(3,0)\to(2,3)$ by the single $2\times 2$ bistellar flip $H_{4,7}: 0 \mapsto 1$, $H_{5,6}: 1 \mapsto 0$:
+\begin{equation}\label{eq:Hswap}
+  H_{\mathrm{swap}} \;=\;
+  \begin{pmatrix}
+    0 & 1 & 0 & 1 & 0 & 1 & 0 & 1 \\
+    1 & 0 & 1 & 0 & 0 & 0 & 1 & 1 \\
+    0 & 1 & 0 & 1 & 0 & 0 & 0 & 0 \\
+    1 & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
+    0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 \\
+    1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+    0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+    1 & 1 & 0 & 0 & 1 & 0 & 0 & 0
+  \end{pmatrix}.
+\end{equation}
+Then $G_{\mathrm{swap}}(A) := T^\top A T + H_{\mathrm{swap}}$ is strictly positive definite if and only if
+\begin{equation}\label{eq:Mstar}
+  A \;\succ\; M_* \;:=\;
+  \begin{pmatrix}
+    1 & -\frac{1}{2} & \frac{1}{2} & -\frac{1}{2} \\
+    -\frac{1}{2} & 1 & -\frac{1}{2} & \frac{1}{2} \\
+    \frac{1}{2} & -\frac{1}{2} & 1 & 0 \\
+    -\frac{1}{2} & \frac{1}{2} & 0 & 1
+  \end{pmatrix}
+  \qquad \Bigl(\lambda_{\max}(M_*) = \frac{5+\sqrt{17}}{4} \approx 2.2808\Bigr),
+\end{equation}
+satisfies~\eqref{eq:contraction} identically for \emph{every} $m \in \ZZ_{\ge 0}^4$ and $0 < q < 1$, and at the minimal integer scalar $A = 3 I_4$ yields the pure-integer positive-definite matrix $G_{\mathrm{swap}}(3I_4)$ ($\det = 40$, Sylvester minors $3, 8, 21, 45, 54, 54, 48, 40$) which admits \emph{zero} reverse EKL linking moves---hence by~(c) admits \emph{zero} proper positive contractions of codimension $1, 2$, or $3$ (and indeed no other proper contraction in any codimension $1 \le 8-d \le 7$).
+\item \textbf{Classical Saddle Variety and $d$-Parameter Rogers Dilogarithm Equivalence.} For every positive contraction~\eqref{eq:contraction}---including the atomic codimension-$4$ flop $G_{\mathrm{swap}}(A)$---and every $Y = (Y_1,\dots,Y_d) \in (0,1)^d$ (with fugacities $z_a := (1-Y_a)\prod_{b=1}^d Y_b^{-A_{ab}}$), the unique $G$-saddle point $X \in (0,1)^r$ solving $1 - X_j = \bigl(\prod_{a=1}^d z_a^{T_{aj}}\bigr)\prod_{k=1}^r X_k^{G_{jk}}$---equivalently, the unique $X \in (0,1)^r$ satisfying both
+\begin{equation}\label{eq:saddle_variety}
+  1 - X_j \;=\; \Bigl(\prod_{a=1}^d (1 - Y_a)^{T_{aj}}\Bigr) \prod_{k=1}^r X_k^{H_{jk}} \qquad (j = 1,\dots,r)
+\end{equation}
+and $Y_a = \prod_{j=1}^r X_j^{T_{aj}}$ ($a = 1,\dots,d$)---satisfies the Rogers dilogarithm identity
+\begin{equation}\label{eq:rogers_id}
+  \sum_{j=1}^r L(1 - X_j) \;=\; \sum_{a=1}^d L(1 - Y_a),
+  \qquad L(x) := \Li_2(x) + \tfrac{1}{2}\log(x)\log(1-x).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Proof of Parts (a) and (b): PD Column Bound and Triangle Obstructions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:codim34}(a)]
+For any extra column $c \notin S$, set $v := e_c - \sum_{i \in S} T_{ic} e_i \in \ker T \setminus \{0\}$. Since $H_{ii} = 0$ and $H_{ij} = H_{ji} = d_{ij}$ for $i \neq j$ in $S$, expanding~\eqref{eq:ker_pd} gives
+\[
+  0 \;<\; v^\top H v \;=\; H_{cc} - 2 \sum_{i\in S} T_{ic} H_{ci} + 2 \sum_{i < j \text{ in } S} T_{ic} T_{jc}\, d_{ij},
+\]
+which rearranges immediately to~\eqref{eq:pd_col}.
+
+For~(i), let $T \in \{0,1\}^{3\times 7}$ consist of the $7$ rays $e_0,e_1,e_2,b_{01},b_{12},b_{02},w$ ($d_{01}=d_{12}=d_{02}=1$) realizing the $S_3$-symmetric Oda-type smooth subdivision of $\RR_{\ge 0}^3$~\cite{Oda1988}. The interior ray $w = e_0+e_1+e_2$ minimizes $m = e_0+e_1+e_2$ (so $H_{ww} = 0$). Because $w$ does not share a maximal cone with any axis $e_i$, the vector $v_i = e_i + e_w - e_{b_{ij}} - e_{b_{ik}} \in \ker T$ has $v_i^\top H v_i = 2 H_{wi} > 0$, while fiber $T_w + e_i$ forces $H_{wi} \in \ZZ$, hence $H_{w0}, H_{w1}, H_{w2} \ge 1$. Yet~\eqref{eq:pd_col} gives $H_{w0} + H_{w1} + H_{w2} < 0 + 1 + 1 + 1 = 3$, a contradiction.
+
+For~(ii), if $d_{ij} = 1$, then $H_{bb} = 0$, and~\eqref{eq:pd_col} yields $H_{bi} + H_{bj} < 1$. By~\eqref{eq:triple_layer} at $K = (i,i,j)$ ($h = 2$, $\Delta = 2$), $1 = q^{H_{bi}} + (1-q)\sum_{T_c=2e_i+e_j} q^{H_{cc}/2}$ forces $H_{bi} \in \ZZ_{\ge 0}$ (fractional exponents cannot be canceled by $(1-q)$ times a finite sum), hence $H_{bi} = H_{bj} = 0$, which reduces the $K=(i,i,j)$ equation to $\sum_{T_c=2e_i+e_j} q^{H_{cc}/2} = 0$, ruling out every $(i,i,j)$ column.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:codim34}(b)]
+Suppose $|T_b| = 2$ for every $b \notin S$, and fix an active pair $\{i,j\}$ with multiplicity $d = d_{ij} \ge 1$ and columns $b_t = b_{ij}^{(t)}$ ($H_{b_t,b_t} = 2t$, $t=0,\dots,d-1$). Write $u_t := H_{b_t, i} \in \ZZ_{\ge 0}$. For \emph{every} integer $k \ge 1$, the fiber $m = k e_i + e_j$ admits only the all-singleton configuration $k e_i + e_j$ (excess $kd$, denominator $(q)_k(q)_1$) and the $d$ single-edge configurations $(k-1)e_i + e_{b_t}$ (excess $t + (k-1)u_t$, denominator $(q)_{k-1}(q)_1$). Multiplying~\eqref{eq:contraction} by $(q)_k(q)_1$ yields
+\[
+  \sum_{t=0}^{d-1} q^{t + (k-1)u_t} \;=\; \frac{1 - q^{kd}}{1 - q^k} \;=\; \sum_{s=0}^{d-1} q^{ks}
+  \qquad (\forall\, k \ge 1).
+\]
+Thus every exponent $t + (k-1)u_t \equiv t - u_t \pmod k$ is divisible by $k$ for all $k \ge 1$, forcing $u_t = t$ (and symmetrically $H_{b_t, j} = t$) for all $t = 0,\dots,d-1$.
+
+For forward-linked sequences on edges of $S$ containing an active triangle $\{0,1,2\}$, relabel so $(1,2)$ appears first, $(0,1)$ appears second, and $(0,2)$ appears third among the three sides. Let $b_2$ be the first link on $(0,1)$ (before any $(0,2)$ link), and let $b_1$ be the most recent link on $(1,2)$ preceding $b_2$. Setting $z := (e_{b_1} - e_1 - e_2) - (e_{b_2} - e_0 - e_1) = e_{b_1} - e_{b_2} + e_0 - e_2$, right after $b_1$ we have $w_1^\top G^{(t_1)} w_1 = 2$ (Theorem~\ref{thm:inverse}(a)); any intervening links between $b_1$ and $b_2$ lie on pairs not equal to $\{1,2\}$ (and none equals $\{0,1\}$ or $\{0,2\}$), so they leave $w_1^\top G w_1 = 2$ unchanged, and at $b_2$ we have $T_{b_2} z = w_1$ with $z_0 z_1 = 0$, preserving $z^\top G^{(t_2)} z = 2$ by~\eqref{eq:fwd_quad}. Every subsequent link $(u,v)$ adds $2 z_u z_v$ to $z^\top G z$, which equals $0$ for all pairs except $(0,2)$, where it adds $2(+1)(-1) = -2$. Hence after $d_{02} \ge 1$ links on $(0,2)$, $z^\top G z = 2 - 2 d_{02} \le 0$, violating $G \succ 0$. (Independently, all $846$ multi-edge triangle linking sequences of length $3 \le L \le 7$ yield $0$ positive-definite matrices.)
+
+For a general simple-graph weight-$2$ contraction ($d_{ij} \in \{0,1\}$), an active triangle $\{0,1,2\}$ restricts the unimodular fan to the $2$-simplex with rays $\{e_0,e_1,e_2,b_{01},b_{12},b_{02}\}$. Since $\det[b_{01},b_{12},b_{02}] = 2 \neq \pm 1$, the inner triangle cannot be a cone, so without loss of generality the fan uses the median $e_0 - b_{12}$ and the four unimodular cones $\{e_0,b_{01},b_{12}\}, \{e_1,b_{01},b_{12}\}, \{e_0,b_{02},b_{12}\}, \{e_2,b_{02},b_{12}\}$. Thus $H_{b_{12},*}=0$ on all six indices. Testing $z_1 = e_{b_{01}} - e_{b_{12}} - e_0 + e_2 \in \ker T$ and $z_2 = e_{b_{02}} - e_{b_{12}} - e_0 + e_1 \in \ker T$ against~\eqref{eq:ker_pd} gives $H_{b_{01},2} > 1$ and $H_{b_{02},1} > 1$ (hence both $\ge 2$), contradicting~\eqref{eq:triple_layer} at $K=(0,1,2)$: $1 + q + q^2 = q^0 + q^{H_{b_{01},2}} + q^{H_{b_{02},1}}$ has no $q^1$ term. Finally, orienting incident edges $e \to f$ on $(u,v,w)$ whenever $H_{b_e,w} = 0, H_{b_f,u} = 1$: on a cyclic $k$-star ($k\ge 3$) or cyclic odd cycle $C_{2k+1}$, no configuration on $m = \mathbf{1}_U$ has zero excess ($q^0$-coefficient $0 \neq 1$); on a cyclic $C_4$, fiber $(1,1,1,1)$ leaves $(1 - q^4 - 4(1-q)q^2)/(1-q)^2 = 1 + 2q - q^2 \neq q^x + q^y$; and on an induced cyclic $C_{2k}$ ($k\ge 3$), each $P_4$-subpath forces $H_{e,e'}=0$ along distance-$1$ pairs (and induced $2K_2$ fibers force $H_{e,e'}=0$ at distance $\ge 2$), giving \emph{two} distinct zero-excess perfect matchings on $m = \mathbf{1}_{C_{2k}}$ ($q^0$-coefficient $2 \neq 1$).
+\end{proof}
+
+\subsection{Proof of Part (c): Complete Codimension-3 General-\texorpdfstring{$T$}{T} Converse}
+
+\begin{proof}[Proof of Theorem~\ref{thm:codim34}(c)]
+By Proposition~\ref{prop:foundations}(ii) and~(iv), $d = 1$ is impossible and $r - d \in \{1,2\}$ is already proved. Assume $r - d = 3$ ($d \ge 2$) with extra columns $c_1, c_2, c_3 \notin S$ of weights $2 \le w_1 \le w_2 \le w_3$; since at least one $d_{ij} \ge 1$, we have $w_1 = 2$. All possibilities partition into six disjoint weight patterns:
+
+\medskip
+\noindent\textbf{Pattern 1: $(2,2,2)$.} All three extra columns have weight $2$, so by part~(b), $H_{b_{ij}^{(t)}, i} = H_{b_{ij}^{(t)}, j} = t$. The eight possible $3$-edge multigraphs on $S$ are:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{Triangle $K_3$ ($d_{01}=d_{12}=d_{02}=1$):} impossible by part~(b) (and its formal linked model fails~\eqref{eq:ker_pd}, Table~\ref{tab:codim3_kills}).
+\item \emph{$3$-star $K_{1,3}$:} cyclic orientation impossible by part~(b); any acyclic orientation has a unique $2$-edge configuration on each fiber $2e_0 + e_p + e_q$, uniquely determining all pairwise entries $H_{b_p,b_q}$ to match three successive links.
+\item \emph{Forests $P_4$, $P_3 \sqcup K_2$, $3K_2$:} every orientation on a $3$-edge forest is acyclic, and every pair of edges $\{b_p,b_q\}$ is the unique $2$-edge configuration on $T_{b_p}+T_{b_q}$ (no $4$-cycle exists with only $3$ edges), uniquely forcing all pairwise entries to match three links.
+\item \emph{Double + disjoint ($d_{01}=2, d_{23}=1$):} $H_{b_0,b_1} = 0$ is forced at $2e_0+2e_1$, and $e_0+e_1+e_2+e_3$ reads $1 + q = q^{H_{b_0,b_2}} + q^{1+H_{b_1,b_2}}$, forcing $H_{b_0,b_2} = H_{b_1,b_2} = 0$, matching $(0,1),(0,1),(2,3)$.
+\item \emph{Double + incident ($d_{01}=2, d_{12}=1$):}~\eqref{eq:triple_layer} on $(0,1,2)$ gives $1+q+q^2 = q^{H_{b_0,2}} + q^{1+H_{b_1,2}} + q^{H_{b_2,0}}$, admitting four tuples $(H_{b_0,2}, H_{b_1,2}, H_{b_2,0}) \in \{(0,0,2),(0,1,1),(1,1,0),(2,0,0)\}$. The first three uniquely determine $(H_{b_0,b_2}, H_{b_1,b_2})$ at $(1,2,1)$ and $(2,2,1)$ to match $(01),(01),(12)$; $(01),(12),(01)$; and $(12),(01),(01)$. The fourth tuple $(2,0,0)$ has zero solutions at fibers $(1,2,1)$ and $(2,2,1)$.
+\item \emph{Triple edge ($d_{01}=3$):} outside excesses vanish by $(0,1,k)$; since $H_{b_0,b_0}=0$ we have $H_{b_0,b_1}, H_{b_0,b_2} \ge 0$, while copositivity allows $H_{b_1,b_2} \ge -2$ (as $H_{b_1,b_1}+H_{b_2,b_2}+2H_{b_1,b_2}=6+2H_{b_1,b_2}\ge 0$). Across all integer triples including $H_{b_1,b_2} \in \{-2,-1\}$ (in particular killing the copositive fiber-$(2,2)$ branch $(4,0,-2)$ at fiber $(3,2)$ and by $\ker T$ PD), fibers $(2,2),(3,2),(3,3)$ leave the unique solution $(H_{b_0,b_1}, H_{b_0,b_2}, H_{b_1,b_2}) = (0,0,2)$, matching $(0,1)^3$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Pattern 2: $(2,2,3)$.} Let the two weight-$2$ columns be $b_1, b_2$ and the weight-$3$ column be $c$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{Double edge $d_{01}=2$ with repeated-endpoint triple $T_c = 2e_0 + e_1$ (new codimension-$3$ phenomenon):} Fiber $(1,2)$ has no column on $e_0+2e_1$, forcing $H_{b_0,1}=0$ and $H_{b_1,1}=1$. Fiber $(2,1)$ ($h=2, \Delta=4$) reads $1 + q^2 = q^{u_0} + q^{1+u_1} + (1-q)q^{H_{cc}/2}$ where $u_t = H_{b_t,0}$. The PD column bound~\eqref{eq:pd_col} gives $u_0 + 0 < 2 \implies u_0 \le 1$ and $u_1 + 1 < 3 \implies u_1 \le 1$, uniquely forcing $H_{cc}=0$ and $u_0 = u_1 = 1$. Fibers $(3,1), (2,2), (3,2), (4,2)$ leave exactly two complete excess matrices: $(H_{c0},H_{c1},H_{b_0b_1},H_{b_0c},H_{b_1c}) = (0,1,1,0,1)$ (corresponding to $(0,1),(0,b_0),(0,1)$, which fails~\eqref{eq:ker_pd} at $z = e_{b_1} - e_{b_0}$, Table~\ref{tab:codim3_kills}) and $(0,2,0,0,1)$, which is strictly PD and matches $(0,1),(0,1),(0,b_0)$ identically (linking $(0,b_1)$ instead also fails~\eqref{eq:ker_pd}, Table~\ref{tab:codim3_kills}).
+\item \emph{Double edge $d_{01}=2$ with distinct triple $T_c = e_0+e_1+e_2$:} Fibers $(2,1,0)$ and $(1,2,0)$ fix $H_{b_t,0}=H_{b_t,1}=t$, and $(2,2,0)$ fixes $H_{b_0,b_1}=0$. Equation~\eqref{eq:triple_layer} at $(1,1,1)$ leaves $(H_{b_0,2}, H_{b_1,2}, H_{cc}/2) \in \{(0,1,1), (1,0,0)\}$; fibers $(2,1,1), (1,2,1), (1,1,2), (2,2,1)$ fix all entries except that at $(0,1,1)$ copositivity allows the negative off-diagonal pairing $(H_{b_0,c}, H_{b_1,c}) = (3, -1)$, which is killed both by~\eqref{eq:ker_pd} ($z^\top H z = 0$ at $z = e_{b_1}+e_c-2e_0-2e_1-e_2$ and $z^\top H z = -10 < 0$ at $e_{b_1}+e_c-e_{b_0}-e_0-e_1-e_2$, Lean-verified in \texttt{codim3\_kill\_2a\_triple\_neg\_branch}) and by fiber $(2,2,2)$. The unique surviving models match $(0,1),(0,1),(2,b_1)$ and $(0,1),(0,1),(2,b_0)$.
+\item \emph{Incident pair $d_{01}=d_{12}=1$:} By Corollary~(a)(ii), $T_c$ cannot repeat a vertex. If $T_c = e_0+e_1+e_2$,~\eqref{eq:triple_layer} gives $(H_{b_{01},2}, H_{b_{12},0}, H_{cc}/2) \in \{(0,2,1), (2,0,1), (1,1,0)\}$. Fibers $(2,1,1),(1,2,1),(1,1,2),(2,2,1),(1,2,2)$ leave uniquely $(0,1),(1,2),(0,b_{12})$ (for $(0,2,1)$), its mirror $(1,2),(0,1),(2,b_{01})$ (for $(2,0,1)$), and $(0,1),(1,2),(2,b_{01})$ or $(0,1),(2,b_{01}),(1,2)$ (for $(1,1,0)$). If $T_c = e_0+e_1+e_3$ ($3\notin\{0,1,2\}$), $(0,1,3)$ forces $H_{b_{01},3}=1, H_{cc}=0$ and $(0,1,2)$ fixes $(H_{b_{01},2}, H_{b_{12},0}) \in \{(0,1),(1,0)\}$, uniquely matching $(0,1),(1,2),(3,b_{01})$ and $(1,2),(0,1),(3,b_{01})$.
+\item \emph{Disjoint pair $d_{01}=d_{23}=1$:} $T_c$ must contain $\{0,1\}$ or $\{2,3\}$; if $T_c = e_0+e_1+e_2$, fibers $(2,1,1,0),(1,2,1,0),(1,1,2,0),(1,1,1,1),(2,2,1,0),(1,1,2,1),(2,2,2,1)$ leave precisely $(0,1),(2,3),(2,b_{01})$ and $(0,1),(2,b_{01}),(2,3)$ (and $T_c = e_0+e_1+e_4$ is decoupled from $\{2,3\}$).
+\end{itemize}
+
+\medskip
+\noindent\textbf{Pattern 3: $(2,2,w_3\ge 4)$.} With no weight-$3$ columns, the two weight-$2$ columns $(b_1,b_2)$ saturate all weight-$\le 3$ fibers and fix all singleton excesses $H_{b_t,k}$ as in codimension~$2$. If $H_{b_1,b_2}$ equals its $2$-link value $h_{\mathrm{link}}$, then $(b_1,b_2)$ saturate every fiber, forbidding $c$ by positivity. Otherwise, fiber $T_{b_1}+T_{b_2}$ (weight $4$) requires $T_c = T_{b_1}+T_{b_2}$ ($w_3 = 4$) and a unit bump $H_{b_1,b_2} = h_{\mathrm{link}} + 1$, matching the third link $(b_1,b_2) \to c$. For $b_1,b_2$ disjoint this gives the strictly PD link $(0,1),(2,3),(b_{01},b_{23})$; for $b_1,b_2$ on the same pair or incident, the resulting formal models fail~\eqref{eq:ker_pd} (entries \texttt{3a} and \texttt{3b} of Table~\ref{tab:codim3_kills}).
+
+\medskip
+\noindent\textbf{Pattern 4: $(2,3,3)$.} Here $d_{01} = 1$ (all other $d_{ij}=0$), $H_{bb}=H_{b0}=H_{b1}=0$, and~\eqref{eq:triple_layer} forces the two weight-$3$ columns $c_1, c_2$ onto either the same triple $e_0+e_1+e_2$ ($H_{b2}=2$, offsets $0,1$) or two distinct triples $e_0+e_1+e_2$ and $e_0+e_1+e_3$ ($H_{b2}=H_{b3}=1$, offsets $0,0$). In both cases the weight-$4$ to weight-$6$ fibers uniquely determine all remaining entries to match $(0,1),(2,b)^2$ and $(0,1),(2,b),(3,b)$ respectively.
+
+\medskip
+\noindent\textbf{Pattern 5: $(2,3,w_3\ge 4)$.} The first two columns are uniquely $b = e_0+e_1$ and $c_1 = e_0+e_1+e_2$ ($H_{b2}=1, H_{c_1c_1}=0$). If all $H_{c_1,k}$ ($k\in S$) and $H_{b,c_1}$ vanished, $(b,c_1)$ would saturate every fiber, forbidding $c_2$. The lowest-weight fiber where a nonzero excess appears must be either $T_{c_1} + e_k$ (weight $4$, forcing $H_{c_1,k}=1$, $H_{c_2c_2}=0$, $T_{c_2}=T_{c_1}+e_k$) or $T_b + T_{c_1}$ (weight $5$, forcing $H_{b,c_1}=1$, $H_{c_2c_2}=0$, $T_{c_2}=2e_0+2e_1+e_2$), matching linking $(c_1,k)\to c_2$ or $(b,c_1)\to c_2$. Linking $(c_1,3)$ ($3\notin\{0,1,2\}$) is strictly PD, whereas $(c_1,0)$, $(c_1,2)$, and $(b,c_1)$ all fail~\eqref{eq:ker_pd} (entries \texttt{5a}, \texttt{5b}, \texttt{5d} of Table~\ref{tab:codim3_kills}).
+
+\medskip
+\noindent\textbf{Pattern 6: $(2,w_2\ge 4, w_3\ge 4)$.} Since $d_{01} = 1$ and there are zero weight-$3$ columns,~\eqref{eq:triple_layer} forces $H_{bk}=0$ for all $k\in S\setminus\{0,1\}$, and Corollary~(a)(ii) forces $H_{b0}=H_{b1}=0$. Hence the single link $(0,1)\to b$ already saturates every fiber, forbidding $c_2, c_3$ by positivity. This exhausts all six patterns.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{All $8$ forbidden formal codimension-$3$ linked models killed by explicit zero-excess vectors $z \in \ker(T)\setminus\{0\}$ with $z^\top H z = 0$ (all machine-verified in Lean~4.37.1, Section~6).}\label{tab:codim3_kills}
+\begin{tabular}{@{}lccll@{}}
+\toprule
+Codim-$3$ Model & $(d,r)$ & Linking Sequence & Witness $z \in \ker T$ & $z^\top H z$ \\
+\midrule
+\texttt{triangle\_K3} & $(3,6)$ & $(0,1),(1,2),(0,2)$ & $(1,0,-1,-1,1,0)$ & $0$ \\
+\texttt{2a\_01\_01\_0b1} & $(2,5)$ & $(0,1),(0,1),(0,b_1)$ & $(2,1,1,-1,-1)$ & $0$ \\
+\texttt{2a\_01\_0b0\_01} & $(2,5)$ & $(0,1),(0,b_0),(0,1)$ & $(0,0,-1,0,1)$ & $0$ \\
+\texttt{3a\_01\_01\_b0b1} & $(2,5)$ & $(0,1),(0,1),(b_0,b_1)$ & $(1,1,2,-1,-1)$ & $0$ \\
+\texttt{3b\_01\_12\_b01b12} & $(3,6)$ & $(0,1),(1,2),(b_{01},b_{12})$ & $(1,0,-1,-1,1,0)$ & $0$ \\
+\texttt{5a\_01\_2b\_0c1} & $(3,6)$ & $(0,1),(2,b),(0,c_1)$ & $(1,1,1,0,-1,0)$ & $0$ \\
+\texttt{5b\_01\_2b\_2c1} & $(3,6)$ & $(0,1),(2,b),(2,c_1)$ & $(0,0,1,1,-1,0)$ & $0$ \\
+\texttt{5d\_01\_2b\_bc1} & $(3,6)$ & $(0,1),(2,b),(b,c_1)$ & $(0,0,1,1,-1,0)$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof of Parts (d) and (e): The Atomic Codimension-4 \texorpdfstring{$C_4$}{C4} Flop, PD Roof, Golden-Ratio Window, and Rogers Dilogarithm}
+
+\begin{proof}[Proof of Theorem~\ref{thm:codim34}(d)]
+Label the $8$ source coordinates as $n = (x_0,x_1,x_2,x_3, x_4,x_5,x_6,x_7)^\top$, where $x_4, x_5, x_6, x_7$ correspond respectively to edges $(0,1)$, $(1,2)$, $(3,0)$, $(2,3)$ of the $4$-cycle $C_4$. For any fiber $m = (m_0,m_1,m_2,m_3) \in \ZZ_{\ge 0}^4$, fix the singleton occupation vector $(x_0,x_1,x_2,x_3)$ and set
+\[
+  r_0 := m_0 - x_0, \quad r_2 := m_2 - x_2, \quad c_1 := m_1 - x_1, \quad c_3 := m_3 - x_3.
+\]
+Then $Tn = m$ holds if and only if $\bigl(\begin{smallmatrix} x_4 & x_6 \\ x_5 & x_7 \end{smallmatrix}\bigr)$ is a nonnegative integer $2\times 2$ contingency table with row sums $(r_0,r_2)$ and column sums $(c_1,c_3)$ (requiring $r_0 + r_2 = c_1 + c_3 =: N$). Comparing $H_{\mathrm{swap}}$ in~\eqref{eq:Hswap} against the linked matrix $H_{\mathrm{link}}$ of $(0,1)\to(1,2)\to(3,0)\to(2,3)$, we have
+\[
+  \tfrac{1}{2} n^\top H_{\mathrm{swap}} n \;-\; \tfrac{1}{2} n^\top H_{\mathrm{link}} n \;=\; x_4 x_7 - x_5 x_6,
+\]
+while the remaining cross-terms in $\frac{1}{2} n^\top H_{\mathrm{link}} n$ satisfy the exact marginal identity
+\[
+  x_0 x_5 + x_1 x_6 + (x_0 + x_1) x_7 \;=\; x_0 (x_5 + x_7) + x_1 (x_6 + x_7) \;=\; x_0 r_2 + x_1 c_3,
+\]
+depending only on $(x_0,x_1,x_2,x_3,r_0,r_2,c_1,c_3)$! Therefore, summing over the $1$-parameter contingency-table fiber $t = x_4$ (so $x_6 = r_0 - t$, $x_5 = c_1 - t$, $x_7 = r_2 - c_1 + t$) at fixed $(x_0,x_1,x_2,x_3)$, the classical $q$-Chu--Vandermonde identity~\cite{GasperRahman2004} gives
+\begin{align*}
+  \sum_{t} \frac{q^{x_4 x_7}}{(q)_{x_4}(q)_{x_5}(q)_{x_6}(q)_{x_7}}
+  &\;=\; \frac{1}{(q)_{r_0}(q)_{r_2}} \sum_{t} q^{t(r_2 - c_1 + t)} \qbin{r_0}{t}\qbin{r_2}{c_1 - t}
+   \;=\; \frac{1}{(q)_{r_0}(q)_{r_2}} \qbin{r_0 + r_2}{c_1} \\
+  &\;=\; \frac{(q)_N}{(q)_{r_0}(q)_{r_2}(q)_{c_1}(q)_{c_3}}
+   \;=\; \sum_{t} \frac{q^{x_5 x_6}}{(q)_{x_4}(q)_{x_5}(q)_{x_6}(q)_{x_7}},
+\end{align*}
+where the last equality swaps columns $c_1 \leftrightarrow c_3$ (substituting $t' = x_6 = r_0 - t$). Hence the partial sum over $(x_4,x_5,x_6,x_7)$ is \emph{identically equal} for $H_{\mathrm{swap}}$ and $H_{\mathrm{link}}$ at every $(x_0,x_1,x_2,x_3)$; summing over $(x_0,x_1,x_2,x_3)$ proves that $G_{\mathrm{swap}}(A)$ satisfies~\eqref{eq:contraction} identically for \emph{every} $m \in \ZZ_{\ge 0}^4$.
+
+For positive definiteness, let $U = [I_4 \mid V] \in \mathrm{GL}_8(\ZZ)$ where the four columns of $V$ are the kernel root vectors $v_4 = e_4 - e_0 - e_1$, $v_5 = e_5 - e_1 - e_2$, $v_6 = e_6 - e_3 - e_0$, $v_7 = e_7 - e_2 - e_3$. Since $T U = [I_4 \mid 0]$,
+\[
+  U^\top G_{\mathrm{swap}}(A) U \;=\;
+  \begin{pmatrix} A + H_{SS} & H_{SV} \\ H_{SV}^\top & K_{\mathrm{swap}} \end{pmatrix},
+  \qquad
+  K_{\mathrm{swap}} := V^\top H_{\mathrm{swap}} V =
+  \begin{pmatrix} 2 & 1 & 1 & 1 \\ 1 & 2 & 0 & 1 \\ 1 & 0 & 2 & 1 \\ 1 & 1 & 1 & 2 \end{pmatrix}.
+\]
+The leading minors of $K_{\mathrm{swap}}$ are $2, 3, 4, 4 > 0$, so $K_{\mathrm{swap}} \succ 0$. By Schur complementation, $G_{\mathrm{swap}}(A) \succ 0 \iff A \succ M_* := -(H_{SS} - H_{SV} K_{\mathrm{swap}}^{-1} H_{SV}^\top)$, yielding~\eqref{eq:Mstar} with eigenvalues $\{1,\, \frac{1}{2},\, \frac{5-\sqrt{17}}{4},\, \frac{5+\sqrt{17}}{4}\}$. Thus $A = 3I_4$ is the minimal integer scalar giving $G_{\mathrm{swap}}(3I_4) \succ 0$:
+\[
+  G_{\mathrm{swap}}(3I_4) \;=\;
+  \begin{pmatrix}
+    3 & 1 & 0 & 1 & 3 & 1 & 3 & 1 \\
+    1 & 3 & 1 & 0 & 3 & 3 & 1 & 1 \\
+    0 & 1 & 3 & 1 & 0 & 3 & 0 & 3 \\
+    1 & 0 & 1 & 3 & 0 & 0 & 3 & 3 \\
+    3 & 3 & 0 & 0 & 6 & 3 & 3 & 1 \\
+    1 & 3 & 3 & 0 & 3 & 6 & 0 & 3 \\
+    3 & 1 & 0 & 3 & 3 & 0 & 6 & 3 \\
+    1 & 1 & 3 & 3 & 1 & 3 & 3 & 6
+  \end{pmatrix},
+\]
+with Sylvester leading minors $3, 8, 21, 45, 54, 54, 48, 40$. An exhaustive check over all $8\cdot 7\cdot 6 = 336$ ordered triples $(i,b,j)$ (verified via $G_{\mathrm{swap}}(3I_4)^{-1}$ and in the Lean~4.37.1 kernel via \nolinkurl{cert_codim4_c4_flop_zero_reverse_links}) shows that $G_{\mathrm{swap}}(3I_4)$ admits \emph{zero} reverse EKL links. Consequently, by part~(c), $G_{\mathrm{swap}}(3I_4)$ admits \emph{zero} proper positive contractions of codimension $1, 2$, or $3$. Moreover, exhaustive pair/triple fiber sieving across all codimensions $1 \le 8-d \le 7$ produces exactly $33$ candidate branches: $31$ close as saturated proper subsystems with spare columns (impossible by positivity), $1$ branch ($S=\{0,1,2,3\}$ omitting column $4$) yields $H_{5,6} = -1 < 0$ (violating $n^\top H n \ge 0$ at $e_5+e_6$), and the sole surviving branch is the $8 \to 4$ contraction $G_{\mathrm{swap}}(3I_4)$ itself. Geometrically, $H_{\mathrm{link}}$ includes $\{b_{01}, b_{23}\}$ in a common unimodular cone while excluding $\{b_{12}, b_{30}\}$, whereas $H_{\mathrm{swap}}$ performs the exact bistellar $2$--$2$ toric flop swapping $\{b_{01}, b_{23}\}$ for $\{b_{12}, b_{30}\}$.
+\end{proof}
+
+\begin{remark}[Strong vs.\ Weak Positive-Definite EKL Factorization and the Golden-Ratio Window]\label{rem:roof}
+In the formal (indefinite) unlinking theory of Kucharski--Larragu\'{\i}vel--Noshchenko--Su\l{}kowski~\cite{KLNS2023}, a $2\times 2$ bistellar swap is always formally bridged by a one-step upward link followed by a downward unlink. Imposing strict positive definiteness reveals a sharp dichotomy between \emph{strong} (purely downward) and \emph{weak} (upward--downward zig-zag) EKL factorizations:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=2pt]
+\item \emph{$9\times 9$ PD Roof at $a = 3$:} Applying one forward EKL link on $(5,6)$ to $G_{\mathrm{swap}}(aI_4)$ coincides \emph{identically} with applying one forward EKL link on $(4,7)$ to $G_{\mathrm{link}}(aI_4)$:
+\[
+  G_9(aI_4) \;:=\; \operatorname{link}\bigl(G_{\mathrm{swap}}(aI_4); 5, 6\bigr) \;=\; \operatorname{link}\bigl(G_{\mathrm{link}}(aI_4); 4, 7\bigr).
+\]
+At $a = 3$, $G_9(3I_4)$ is strictly positive definite ($\det = 20$, minors $3,8,21,45,54,54,30,31,20$, Lean-certified in \texttt{cert\_G9\_roof\_3\_pd}) with reverse links $(4,8,7)$ and $(5,8,6)$, so $G_{\mathrm{swap}}(3I_4)$ admits a strictly PD zig-zag $8 \nearrow 9 \searrow 4$ to $3I_4$ despite admitting zero downward reverse links.
+\item \emph{Golden-Ratio Window ($G_{\mathrm{swap}} \succ 0$ while both $G_{\mathrm{link}}$ and $G_9$ fail PD):} Exact determinant factorization gives
+\begin{align*}
+  \det G_{\mathrm{swap}}(aI_4) &= (a - 1)(2a - 1)(2a^2 - 5a + 1), \\
+  \det G_{\mathrm{link}}(aI_4) &= 4a(a - 1)(a^2 - 3a + 1), \\
+  \det G_9(aI_4)               &= 2(a - 1)(2a - 1)(a^2 - 3a + 1).
+\end{align*}
+The largest real root of $2a^2 - 5a + 1 = 0$ is $\frac{5+\sqrt{17}}{4} \approx 2.2808$, whereas the largest real root of $a^2 - 3a + 1 = 0$ is $\varphi^2 = \frac{3+\sqrt{5}}{2} \approx 2.6180$. Throughout the \emph{golden-ratio window} $a \in \bigl(\frac{5+\sqrt{17}}{4},\, \frac{3+\sqrt{5}}{2}\bigr]$---explicitly at the half-integer point $A = \frac{5}{2} I_4$---$G_{\mathrm{swap}}(\frac{5}{2} I_4)$ is strictly positive definite ($\det = 6$, zero reverse links, Lean-certified in \texttt{cert\_G\_swap\_52\_golden\_window\_pd}), while \emph{both} $G_{\mathrm{link}}(\frac{5}{2}I_4)$ ($\det = -15/4$) and the $9\times 9$ roof $G_9(\frac{5}{2}I_4)$ ($\det = -3$) fail positive definiteness!
+\end{enumerate}
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:codim34}(e)]
+Multiply~\eqref{eq:contraction} by $z^m = \prod_{a=1}^d z_a^{m_a}$ ($z \in \RR_{>0}^d$), sum over $m \in \ZZ_{\ge 0}^d$, and set $q = e^{-\hbar}$ ($\hbar \to 0^+$) with $w_j = \prod_{a=1}^d z_a^{T_{aj}}$. By Nahm's saddle-point asymptotics~\cite{Zagier2007}, the right-hand side is dominated by the unique $Y \in (0,1)^d$ solving $1 - Y_a = z_a \prod_b Y_b^{A_{ab}}$ (with occupation scale $m_a \sim -\hbar^{-1}\log Y_a$), while the left-hand side is dominated by the unique $G$-saddle point $X \in (0,1)^r$ solving $1 - X_j = w_j \prod_k X_k^{G_{jk}}$ (with $n_j \sim -\hbar^{-1}\log X_j$). Differentiating the leading $O(\hbar^{-1})$ free energy with respect to $\log z_a$ matches the saddle means $\bar{m}_a = \sum_j T_{aj} \bar{n}_j$, yielding $Y_a = \prod_{j=1}^r X_j^{T_{aj}}$. Substituting $z_a = (1-Y_a)\prod_b Y_b^{-A_{ab}}$ and $Y_b = \prod_k X_k^{T_{bk}}$ into the $X$-saddle equation cancels $T^\top A T$ against $G$:
+\[
+  1 - X_j
+  \;=\; \Bigl(\prod_{a=1}^d (1 - Y_a)^{T_{aj}}\Bigr)
+        \Bigl(\prod_{a,b} Y_b^{-A_{ab} T_{aj}}\Bigr) \prod_{k=1}^r X_k^{G_{jk}}
+  \;=\; \Bigl(\prod_{a=1}^d (1 - Y_a)^{T_{aj}}\Bigr) \prod_{k=1}^r X_k^{(G - T^\top A T)_{jk}},
+\]
+which is~\eqref{eq:saddle_variety} (and conversely, any $X \in (0,1)^r$ satisfying both~\eqref{eq:saddle_variety} and $Y_a = \prod_j X_j^{T_{aj}}$ solves the $G$-saddle equation $1 - X_j = w_j \prod_k X_k^{G_{jk}}$, which has a unique solution in $(0,1)^r$ since $G \succ 0$). Finally, using Euler's reflection formula $\int_0^\alpha (-\log(1-e^{-t}))\,dt = \Li_2(1-e^{-\alpha}) + \log(e^{-\alpha})\log(1-e^{-\alpha})$ and substituting the saddle equations into the leading $O(\hbar^{-1})$ actions gives $\sum_{j=1}^r L(1-X_j) - \frac{1}{2}\sum_{a=1}^d (\log Y_a)(\log z_a)$ on the left and $\sum_{a=1}^d L(1-Y_a) - \frac{1}{2}\sum_{a=1}^d (\log Y_a)(\log z_a)$ on the right; canceling the common $-\frac{1}{2}(\log Y)^\top (\log z)$ term yields~\eqref{eq:rogers_id}. Table~\ref{tab:rogers} confirms~\eqref{eq:saddle_variety}--\eqref{eq:rogers_id} to $>58$ decimal digits on both codimension-$3$ contractions and the atomic codimension-$4$ $C_4$ flop.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\caption{60-digit \texttt{mpmath} verification of the $d$-parameter classical saddle variety~\eqref{eq:saddle_variety}, monomial relation $Y_a = \prod_j X_j^{T_{aj}}$, and Rogers dilogarithm identity~\eqref{eq:rogers_id}.}\label{tab:rogers}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Contraction & $(d,r)$ & Saddle Residual & $Y_a$ Residual & $|{\sum L(1-X_j) - \sum L(1-Y_a)}|$ \\
+\midrule
+Codim-$3$ \texttt{2(a)} ($T_c = 2e_0+e_1$) & $(2,5)$ & $7.78\times 10^{-62}$ & $7.78\times 10^{-62}$ & $1.56\times 10^{-61}$ \\
+Codim-$3$ \texttt{2(b)} ($P_3$ + triple) & $(3,6)$ & $2.57\times 10^{-59}$ & $1.24\times 10^{-59}$ & $3.39\times 10^{-59}$ \\
+Codim-$4$ $C_4$ linked & $(4,8)$ & $5.83\times 10^{-62}$ & $3.89\times 10^{-62}$ & $3.11\times 10^{-61}$ \\
+Codim-$4$ $C_4$ atomic flop $G_{\mathrm{swap}}$ & $(4,8)$ & $6.22\times 10^{-61}$ & $4.08\times 10^{-61}$ & $9.33\times 10^{-61}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Machine-Checked Lean~4.37.1 Verification and Open Questions}\label{sec:lean}
+
+Every universal algebraic core identity, all eight forbidden codimension-$3$ kernel witnesses (Table~\ref{tab:codim3_kills}) plus the negative off-diagonal codim-$3$ kill, the symbolic $r \le 4$ rank-gap impossibility lemma, and exact upper-triangular sum-of-squares positive-definiteness and reverse-link certificates for every flagship matrix in Table~\ref{tab:witnesses} (including $G_{P_3}(\diag(10,11,12))$, $G_{5,\ZZ}^{(6)}$, $G_{5,\ZZ}^{(1)}$, full-DAG exact reverse-link sets of $G_{\mathrm{AND}}$, the $9\times 9$ PD roof $G_9(3I_4)$, and the golden-ratio window witness $G_{\mathrm{swap}}(\frac{5}{2}I_4)$) have been formally verified in standalone zero-Mathlib Lean~4.37.1 (\nolinkurl{lean/NahmContractionRigidity1699.lean}, $84$ public theorems, SHA-256 \nolinkurl{85fa418c37eb7bce0238355d59db0e193b2c8410c0231f3462e0e00f51110879}), containing zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}, and zero \texttt{@[extern]}. The file compiles with zero warnings under \texttt{lean -DwarningAsError=true} and passes the independent kernel verifier \texttt{leanchecker --fresh}. All numerical checks---including $100\%$ fiber-sieve parity on $D_5, D_5^{-1}, E_7, E_8, E_8^{-1}$, $625/625$ exact rational fiber checks on $\{0,\dots,4\}^4$ for $G_{\mathrm{swap}}(3I_4)$ at $q = 1/8$, golden-ratio window checks, and $60$-digit Rogers dilogarithm verifications---pass cleanly under
+\begin{quote}\footnotesize\noindent
+\nolinkurl{python3 -B -W error -m pytest -q tests/test_1699_nahm_contraction_rigidity.py}
+\end{quote}
+
+\paragraph{Open Questions.} Theorem~\ref{thm:codim34}(c)--(d) and Remark~\ref{rem:roof} establish that codimension~$3$ is the exact sharp limit of downward EKL linking, while uncovering both the $9\times 9$ PD EKL roof $8 \nearrow 9 \searrow 4$ at $a = 3$ and the golden-ratio window $a \in (\frac{5+\sqrt{17}}{4}, \frac{3+\sqrt{5}}{2}]$ where the $(r+1)$-roof itself fails positive definiteness. Two natural questions remain open:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item Do strictly positive-definite EKL zig-zags ($r \nearrow r+k \searrow d$ for some $k \ge 1$) exist inside the golden-ratio window $a \in (\frac{5+\sqrt{17}}{4}, \frac{3+\sqrt{5}}{2}]$ for $G_{\mathrm{swap}}(aI_4)$, or do $2\times 2$ bistellar $q$-Chu--Vandermonde toric flops act as genuinely irreducible positive-definite generators even under arbitrary-height PD zig-zags? More broadly, do EKL linking and bistellar contingency-table flops generate all positive contractions in codimension $r - d \ge 4$?
+\item Does the $11\times 11$ positive-definite AND-gate of Theorem~\ref{thm:confluence}(e) compose cleanly into an explicit polynomial-size positive-definite reduction showing \textsf{NP}-hardness of deciding maximum reverse-linking rank drop?
+\end{enumerate}
+
+\appendix
+\section{Self-Contained Proof of Proposition~\ref{prop:foundations}}\label{app:foundations}
+
+\begin{proof}[Proof of Proposition~\ref{prop:foundations}]
+(i) Every denominator $D(n)$ has constant term $1$ at $q = 0$. Letting $q \to 0^+$ in~\eqref{eq:contraction} forces each integer fiber $\{n \in \ZZ_{\ge 0}^r : Tn = m\}$ to possess a unique quadratic minimizer $n(m)$, with minimum value $Q_G(n(m)) = Q_A(m)$. Thus $H = G - T^\top A T$ satisfies $n^\top H n \ge 0$ on $\ZZ_{\ge 0}^r$, hence on all of $\RR_{\ge 0}^r$ by homogeneity and density of rationals. Strict convexity of $Q_G$ on each real fiber makes the equality point $n^\top H n = 0$ unique on every fiber, and homogeneity gives $n(Lm) = L n(m)$ for all $L \in \ZZ_{\ge 1}$. Fixing $0 < q < 1$ and letting $L \to \infty$ after canceling $q^{Q_A(Lm)}$, the single minimizing summand tends to $(q)_\infty^{-s}$ where $s = |\supp n(m)|$, whereas the right-hand side tends to $(q)_\infty^{-k}$ where $k = |\supp m|$; positivity of all remaining summands forces $s \le k \le d$.
+
+Hence for every rational $m \in \QQ_{\ge 0}^d$, the minimizing occupation uses at most $d$ columns of $T$. Cones generated by fewer than $d$ linearly independent columns lie in finitely many proper subspaces; on each nonsingular $d$-column block $T_I$, $n_I = T_I^{-1} m$ attains equality only on the zero set of $m^\top (T_I^{-\top} G_{II} T_I^{-1} - A) m$. Discarding the finitely many blocks where this quadratic form is not identically zero leaves finitely many simplicial cones $T_I(\RR_{\ge 0}^d)$ covering a dense subset of $\RR_{\ge 0}^d$, hence all of $\RR_{\ge 0}^d$, on each of which $G_{II} = T_I^\top A T_I$ (so $A \succ 0$ and $H_{II} = 0$). Two such cones intersect only in their common face by uniqueness of the minimizer on each real fiber. Finally, for any maximal cone $I$, $T_I^{-1}$ maps every lattice point $m \in T_I(\RR_{\ge 0}^d) \cap \ZZ^d$ into $\ZZ_{\ge 0}^d$ by uniqueness in~\eqref{eq:contraction}; taking differences between a deep interior lattice point $m_0$ and $m_0 + e_a$ proves $T_I^{-1} \in \ZZ^{d\times d}$, so $\det T_I = \pm 1$.
+
+(ii) On unit fiber $m = e_a$, clearing denominators and letting $q \to 1^-$ shows that $T$ has exactly one column $s_a$ equal to $e_a$, with $A_{aa} = G_{s_a, s_a}$ and $H_{s_a, s_a} = 0$. Testing $e_i + \varepsilon e_c$ ($\varepsilon \to 0^+$) in $n^\top H n \ge 0$ gives $H_{ic} \ge 0$ for all $i \in S$. On any pure-axis fiber $m = k e_i$ ($k \ge 1$), the singleton term $n = k e_i$ alone equals $q^{Q_A(k e_i)}/(q)_k$, saturating the right-hand side of~\eqref{eq:contraction}; positivity of every summand forbids any extra column supported on a single axis ($T_c = k e_i$, $k \ge 2$). Consequently, if $d = 1$ no extra columns can exist at all, so every proper positive contraction has $d \ge 2$.
+
+(iii) On pair fiber $m = e_i + e_j$ ($i \neq j$ in $S$), multiplying~\eqref{eq:contraction} by $(1-q)^2$ gives $1 = q^{d_{ij}} + (1-q)\sum_{T_b = e_i + e_j} q^{H_{bb}/2}$, where $d_{ij} = G_{ij} - A_{ij} = H_{ij}$. Evaluating $(1-q^{d_{ij}})/(1-q) = \sum_{T_b = e_i+e_j} q^{H_{bb}/2}$ at $q \to 1^-$ shows $d_{ij} \in \ZZ_{\ge 0}$ counts the columns with $T_b = e_i + e_j$, and comparing powers of $q$ fixes their offsets $H_{bb}/2$ to $\{0,1,\dots,d_{ij}-1\}$ once each. If all $d_{ij} = 0$, then $G_{SS} = A$ and the singleton terms saturate every fiber, forbidding extra columns; hence at least one $d_{ij} \ge 1$. On any triple fiber $m = [K]$ not on a single axis, clearing denominators yields~\eqref{eq:triple_layer} directly.
+
+(iv) In codimension $1$ ($r - d = 1$), the sole extra column $b$ must be a simple edge ($d_{ij}=1, H_{bb}=0$);~\eqref{eq:triple_layer} on $(i,j,k)$ ($k\notin\{i,j\}$) and on $(i,i,j)$ (with $H_{bi} \ge 0$) forces $H_{bk} = 0$ for all $k \in S$, matching the single link $(i,j)\to b$. In codimension $2$ ($r - d = 2$), there are three cases:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item \emph{One edge $b$ on $(i,j)$ plus a higher column $c$:} Saturation forces $T_c$ to be a triple $[K]$ containing $\{i,j\}$, and~\eqref{eq:triple_layer} gives $H_{bk} = 1$, $H_{cc} = 0$, $H_{b\ell} = 0$ ($\ell \neq k$), matching linking $(i,j)\to b$ followed by $(b,k)\to c$ (with $k \in \{i,j\}$ forbidden by $G \succ 0$ on $e_i+e_j-e_b \in \ker T$); fibers $T_c + e_\ell$ and $T_c + T_b$ uniquely fix $H_{c\ell}$ and $H_{cb}$ to match the linked model.
+\item \emph{Two edges on distinct pairs:} If disjoint,~\eqref{eq:triple_layer} forces all singleton excesses to vanish; if incident on $(i,j,k)$,~\eqref{eq:triple_layer} gives $1+q = q^{H_{b_1,k}} + q^{H_{b_2,i}}$, forcing $\{H_{b_1,k}, H_{b_2,i}\} = \{0,1\}$. Fiber $T_{b_1}+T_{b_2}$ then uniquely fixes $H_{b_1,b_2}$ to match the two links.
+\item \emph{Two edges on the same pair $(i,j)$:} Offsets are $0$ and $1$;~\eqref{eq:triple_layer} on $(i,j,k)$ ($k\notin\{i,j\}$) gives $1+q = q^{H_{b_0,k}} + q^{1+H_{b_1,k}}$ (forcing $H_{b_0,k}=H_{b_1,k}=0$), and on $(i,i,j)$ gives $1+q^2 = q^{H_{b_0,i}} + q^{1+H_{b_1,i}}$ (forcing $H_{b_0,i}=0, H_{b_1,i}=1$, and symmetrically for $j$). Fiber $2e_i+2e_j$ then uniquely fixes $H_{b_0,b_1} = 0$, matching $(i,j)$ linked twice. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{thebibliography}{9}
+
+\bibitem{EkholmKucharskiLonghi2020}
+T.~Ekholm, P.~Kucharski, and P.~Longhi,
+\emph{Physics and geometry of knots--quivers correspondence},
+Commun.\ Math.\ Phys.\ \textbf{379} (2020), 361--415.
+
+\bibitem{GasperRahman2004}
+G.~Gasper and M.~Rahman,
+\emph{Basic Hypergeometric Series}, 2nd ed.,
+Encyclopedia of Mathematics and Its Applications, vol.~96, Cambridge University Press, 2004.
+
+\bibitem{JKLNS2023}
+J.~Jankowski, P.~Kucharski, H.~Larragu\'{\i}vel, D.~Noshchenko, and P.~Su\l{}kowski,
+\emph{Permutohedra for knots and quivers},
+Commun.\ Math.\ Phys.\ \textbf{401} (2023), 2667--2714.
+
+\bibitem{KLNS2023}
+P.~Kucharski, H.~Larragu\'{\i}vel, D.~Noshchenko, and P.~Su\l{}kowski,
+\emph{Unlinking symmetric quivers},
+arXiv:2312.14905 (2023).
+
+\bibitem{Oda1988}
+T.~Oda,
+\emph{Convex Bodies and Algebraic Geometry: An Introduction to the Theory of Toric Varieties},
+Ergebnisse der Mathematik und ihrer Grenzgebiete (3), vol.~15, Springer, 1988.
+
+\bibitem{Zagier2007}
+D.~Zagier,
+\emph{The dilogarithm function},
+in \emph{Frontiers in Number Theory, Physics, and Geometry~II}, Springer, 2007, pp.~3--65.
+
+\end{thebibliography}
+
+\end{document}
